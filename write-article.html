@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Write Article - Addy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: #f8f9fa;
+      min-height: 100vh;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+    .mobile-container {
+      width: 100%;
+      max-width: 411px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 2px 12px #0001;
+    }
+    .assessment-header {
+      padding: 20px 16px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .assessment-title {
+      font-size: 1.3em;
+      font-weight: 700;
+      flex: 1;
+      text-align: center;
+    }
+    .arrow-btn {
+      font-size: 1.4em;
+      color: #000;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .article-form {
+      padding: 24px 16px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .input-group label {
+      font-size: 0.95em;
+      font-weight: 600;
+      color: #444;
+    }
+    .input-group input[type="text"],
+    .input-group textarea {
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 1em;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus,
+    .input-group textarea:focus {
+      border-color: #000000;
+      outline: none;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: #000000;
+      color: white;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .primary-btn:active {
+      background: #222;
+    }
+    .footer-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10000;
+      max-width: 411px;
+      margin: 0 auto;
+      background: white;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #666;
+      font-size: 0.8em;
+      padding: 4px 0;
+    }
+    .nav-item.active {
+      color: #2979ff;
+    }
+    .nav-icon {
+      font-size: 1.5em;
+      margin-bottom: 4px;
+    }
+    .article-card {
+      background: #f4f8ff;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px #0001;
+      margin-bottom: 14px;
+      padding: 16px 16px 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .article-card-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .article-card-title {
+      font-weight: 600;
+      font-size: 1.08em;
+      color: #222;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+    .article-card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .download-btn, .delete-btn {
+      background: none;
+      border: none;
+      font-size: 1.2em;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .download-btn:hover {
+      background: #e3f2fd;
+    }
+    .delete-btn:hover {
+      background: #ffeaea;
+    }
+    .saved-articles-title {
+      font-size: 1.1em;
+      font-weight: 600;
+      margin: 24px 0 10px 0;
+      color: #2979ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-container">
+    <div class="assessment-header">
+      <button class="arrow-btn" onclick="window.location.href='chat.html'">&#8592;</button>
+      <span class="assessment-title">Write Article</span>
+    </div>
+    <form class="article-form" id="articleForm" autocomplete="off">
+      <div class="input-group">
+        <label for="titleInput">Title</label>
+        <input type="text" id="titleInput" placeholder="Enter article title..." required />
+      </div>
+      <div class="input-group">
+        <label for="contentInput">Content</label>
+        <textarea id="contentInput" placeholder="AI will generate content based on your title..." rows="10" required></textarea>
+      </div>
+      <button type="button" class="primary-btn" onclick="generateArticle()">Generate Article</button>
+      <button type="submit" class="primary-btn" style="margin-top: 8px;">Save Article</button>
+    </form>
+
+    <div class="saved-articles">
+      <div class="saved-articles-title">Saved Articles</div>
+      <div id="articlesContainer"></div>
+    </div>
+  </div>
+  <div class="footer-nav">
+    <a href="chat.html" class="nav-item active">
+      <div class="nav-icon">💬</div>
+      <span>Chat</span>
+    </a>
+    <a href="assessment.html#dashboardPage" class="nav-item">
+      <div class="nav-icon">📊</div>
+      <span>Dashboard</span>
+    </a>
+    <a href="planner.html" class="nav-item">
+      <div class="nav-icon">📅</div>
+      <span>Planner</span>
+    </a>
+    <a href="account.html" class="nav-item">
+      <div class="nav-icon">👤</div>
+      <span>Account</span>
+    </a>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const articleForm = document.getElementById('articleForm');
+    const titleInput = document.getElementById('titleInput');
+    const contentInput = document.getElementById('contentInput');
+
+    // Load articles from localStorage
+    let articles = JSON.parse(localStorage.getItem('articles') || '[]');
+
+    // Save article
+    articleForm.onsubmit = function(e) {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const content = contentInput.value.trim();
+      if (!title || !content) return;
+      const article = { id: Date.now(), title, content };
+      articles.push(article);
+      localStorage.setItem('articles', JSON.stringify(articles));
+      articleForm.reset();
+      alert('Article saved!');
+      renderArticles();
+    };
+
+    async function generateArticle() {
+      const title = titleInput.value.trim();
+      if (!title) {
+        alert('Please enter a title first.');
+        return;
+      }
+      contentInput.value = 'Generating article...';
+      try {
+        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyA5pukZ13X_DqO3AUbrVVJq8DF8l6I2h1E', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: `Write a supportive, informative article about: ${title}` }] }]
+          })
+        });
+        const data = await resp.json();
+        let article = 'Sorry, could not generate article.';
+        if (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
+          article = data.candidates[0].content.parts.map(p => p.text).join(' ');
+        }
+        contentInput.value = article;
+      } catch (e) {
+        contentInput.value = 'Error generating article. Please try again.';
+      }
+    }
+
+    // Render saved articles
+    function renderArticles() {
+      articles = JSON.parse(localStorage.getItem('articles') || '[]');
+      const articlesContainer = document.getElementById('articlesContainer');
+      articlesContainer.innerHTML = '';
+      if (articles.length === 0) {
+        articlesContainer.innerHTML = '<div style="color:#888;text-align:center;margin-top:18px;">No articles saved yet.</div>';
+        return;
+      }
+      articles.forEach(article => {
+        const div = document.createElement('div');
+        div.className = 'article-card';
+        div.innerHTML = `
+          <div class="article-card-info">
+            <div class="article-card-title" title="${article.title}">${article.title}</div>
+          </div>
+          <div class="article-card-actions">
+            <button class="download-btn" title="Download PDF" data-id="${article.id}">📄</button>
+            <button class="delete-btn" title="Delete" onclick="deleteArticle(${article.id})">🗑️</button>
+          </div>
+        `;
+        articlesContainer.appendChild(div);
+      });
+      // Attach download event listeners
+      articlesContainer.querySelectorAll('.download-btn').forEach(btn => {
+        btn.onclick = function() {
+          const id = parseInt(this.getAttribute('data-id'));
+          downloadPDF(id);
+        };
+      });
+    }
+
+    // Delete article
+    window.deleteArticle = function(id) {
+      articles = articles.filter(a => a.id !== id);
+      localStorage.setItem('articles', JSON.stringify(articles));
+      renderArticles();
+    };
+
+    // Download PDF by article id
+    window.downloadPDF = function(id) {
+      // Ensure jsPDF is loaded
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('PDF library not loaded. Please try again.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const article = articles.find(a => a.id === id);
+      if (!article) {
+        alert('Article not found.');
+        return;
+      }
+      const doc = new jsPDF();
+      doc.setFontSize(16);
+      doc.text(article.title, 20, 20);
+      doc.setFontSize(12);
+      const splitContent = doc.splitTextToSize(article.content, 170);
+      doc.text(splitContent, 20, 40);
+      const safeTitle = encodeURIComponent(article.title.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, ''));
+      doc.save((safeTitle || 'article') + '.pdf');
+    };
+
+    // Initial render
+    renderArticles();
+  </script>
+</body>
+</html> 

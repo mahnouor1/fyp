@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Addy</title>
+  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    /* Mobile Container Styles */
+    .mobile-container {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      background: #fff;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-container">
+    <button class="arrow-btn left-arrow" onclick="window.location.href='index.html'">&#8592;</button>
+    <div class="welcome-container">
+      <div class="logo">
+        <img src="neuro-nav-logo.svg" alt="Neuro-Nav Logo" class="logo-img">
+        <h1 class="app-name">Addy</h1>
+      </div>
+      <div class="subtitle">
+        <p>Navigate your mind with Addy!<br>Your cognitive companion</p>
+      </div>
+      <div class="button-group">
+        <button class="primary-btn" onclick="tryDemo()">Try Demo</button>
+        <button class="secondary-btn" onclick="window.location.href='signup.html'">Sign Up</button>
+        <button class="secondary-btn" onclick="window.location.href='login.html'">Login</button>
+      </div>
+    </div>
+    <button class="arrow-btn right-arrow" onclick="window.location.href='welcome.html'">&#8594;</button>
+  </div>
+  <!-- Footer Navigation -->
+  <div class="footer-nav">
+    <a href="chat.html" class="nav-item">
+      <div class="nav-icon">💬</div>
+      <span>Chat</span>
+    </a>
+    <a href="assessment.html#dashboardPage" class="nav-item">
+      <div class="nav-icon">📊</div>
+      <span>Dashboard</span>
+    </a>
+    <a href="planner.html" class="nav-item">
+      <div class="nav-icon">📅</div>
+      <span>Planner</span>
+    </a>
+    <a href="account.html" class="nav-item">
+      <div class="nav-icon">👤</div>
+      <span>Account</span>
+    </a>
+  </div>
+  <script>
+    function tryDemo() {
+      // Show the assessment container and start at the first step
+      document.querySelector('.assessment-container').style.display = 'flex';
+      showPage('assessmentContainer');
+      currentStep = 0;
+      renderStep();
+    }
+  </script>
+</body>
+</html> 

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Addy - Your AI Mental Health Companion</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.3;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            font-size: 0.85em;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #2979ff;
+        }
+        
+        .header h1 {
+            color: #2979ff;
+            font-size: 2em;
+            margin-bottom: 6px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1em;
+        }
+        
+        .section {
+            margin-bottom: 10px;
+            page-break-inside: avoid;
+        }
+        
+        .new-page {
+            page-break-before: always;
+        }
+        
+        .section h2 {
+            color: #2979ff;
+            font-size: 1.2em;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .section h3 {
+            color: #444;
+            font-size: 1em;
+            margin-top: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .feature-list li {
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+            font-size: 0.88em;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #2979ff;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .highlight-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2979ff;
+            padding: 10px;
+            margin: 12px 0;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .intro-text {
+            font-size: 0.95em;
+            color: #555;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .footer {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+            font-size: 0.85em;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+            }
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Addy</h1>
+        <p>Your Personal AI Companion for Emotional Well-Being</p>
+    </div>
+    
+    <div class="intro-text">
+        <p><strong>Addy</strong> (also known as Neuro-Nav) is a comprehensive mental health and emotional well-being application designed to be your 24/7 companion. Addy combines artificial intelligence with mental health support to provide personalized care, instant emotional support, mood tracking, and helpful tools - all available anytime, anywhere, right from your phone or computer.</p>
+    </div>
+    
+    <div class="section">
+        <h2>Core Features</h2>
+        
+        <h3>💬 AI Chat Companion</h3>
+        <ul class="feature-list">
+            <li><strong>Emotional Support Chat:</strong> Have meaningful conversations with Addy in a safe, non-judgmental space.</li>
+            <li><strong>Tutor Chat Mode:</strong> Get help writing articles, summarizing texts, or learning new topics.</li>
+            <li><strong>Multiple Conversations:</strong> Create and manage different conversation threads.</li>
+        </ul>
+        
+        <h3>📊 Personal Assessment & Dashboard</h3>
+        <ul class="feature-list">
+            <li><strong>Initial Assessment:</strong> Personalize by sharing goals, age, sleep quality, mood, and medication info.</li>
+            <li><strong>Live Video Interaction:</strong> Use camera for face-to-face interaction with facial expression detection.</li>
+            <li><strong>Central Dashboard:</strong> Access all features with progress tracking, mood trends, and quick tool access.</li>
+        </ul>
+        
+        <h3>😊 Mood Detection & Tracking</h3>
+        <ul class="feature-list">
+            <li><strong>Text-Based Mood Analysis:</strong> Write journal entries and get mood insights from Addy.</li>
+            <li><strong>Mood History:</strong> Track emotional patterns over time to understand your mental health journey.</li>
+            <li><strong>Multiple Mood Options:</strong> Choose from happy, sad, stressed, anxious, relaxed, confident, and more.</li>
+        </ul>
+        
+        <h3>📅 Planner & Task Management</h3>
+        <ul class="feature-list">
+            <li><strong>Calendar View:</strong> See schedule and activities in an easy-to-read calendar format.</li>
+            <li><strong>Task Planning:</strong> Organize daily tasks, set reminders, and track productivity.</li>
+            <li><strong>Activity Tracking:</strong> Monitor habits like water intake, reading, homework, and exercise.</li>
+        </ul>
+        
+        <h3>🎤 Voice Assistant & Productivity</h3>
+        <ul class="feature-list">
+            <li><strong>Voice Assistant:</strong> Talk to Addy hands-free for questions and support.</li>
+            <li><strong>Alarm Setting:</strong> Set alarms for tasks, medication reminders, or scheduled activities.</li>
+            <li><strong>To-Do Lists:</strong> Create and manage lists to stay organized.</li>
+        </ul>
+        
+        <h3>📝 Writing, Learning & Reports</h3>
+        <ul class="feature-list">
+            <li><strong>Article Writing:</strong> Generate well-written articles on any topic.</li>
+            <li><strong>Text Summarization:</strong> Get quick summaries (TL;DR) of long documents.</li>
+            <li><strong>PDF Summarizer:</strong> Extract key points from PDF documents.</li>
+            <li><strong>Daily Reports:</strong> Receive personalized summaries of mood, activities, and progress.</li>
+            <li><strong>Fun Features:</strong> Ask for jokes, create conversation templates, and manage account settings.</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>How Addy Helps You & Who Can Benefit</h2>
+        
+        <div class="highlight-box">
+            <strong>24/7 Availability:</strong> Addy is available whenever you need it - day or night, no appointments needed. Support is instant and always accessible.
+        </div>
+        
+        <div class="highlight-box">
+            <strong>Privacy & Comfort:</strong> Share your thoughts in a completely private, judgment-free environment. Addy is designed to be understanding and supportive.
+        </div>
+        
+        <div class="highlight-box">
+            <strong>Personalized Experience:</strong> Based on your assessment and interactions, Addy learns about you and provides recommendations tailored to your specific needs and goals.
+        </div>
+        
+        <div class="highlight-box">
+            <strong>Comprehensive Support:</strong> Addy is a complete mental health toolkit with mood tracking, planning, productivity tools, and educational resources all in one place.
+        </div>
+        
+        <p style="margin-top: 10px; font-size: 0.88em;"><strong>Who Can Benefit:</strong> Anyone seeking emotional support, people working on self-improvement, students and professionals needing productivity tools, those managing daily routines, and anyone interested in mental health awareness.</p>
+    </div>
+    
+    <div class="section new-page">
+        <h2>How It Was Created</h2>
+        
+        <h3>Technology Stack</h3>
+        <ul class="feature-list">
+            <li><strong>Web Frontend:</strong> Built with HTML5, CSS3, and JavaScript for responsive, mobile-first design that works seamlessly across devices.</li>
+            <li><strong>Mobile App:</strong> Developed using React Native with Expo framework, enabling cross-platform deployment for both iOS and Android.</li>
+            <li><strong>Backend Server:</strong> Python Flask application providing RESTful API endpoints for AI-powered features and data processing.</li>
+            <li><strong>AI & Machine Learning:</strong> Integrated YOLOv8 (You Only Look Once) for real-time object and person detection, and face-api.js for facial expression recognition.</li>
+        </ul>
+        
+        <h3>Key Tools & Libraries</h3>
+        <ul class="feature-list">
+            <li><strong>Expo Framework:</strong> Used for mobile development with modules for camera access, face detection, image picking, media library, and navigation.</li>
+            <li><strong>React Navigation:</strong> Handles app navigation and routing between different screens and features.</li>
+            <li><strong>Face Detection:</strong> face-api.js library for analyzing facial expressions and emotions from camera input.</li>
+            <li><strong>Computer Vision:</strong> Ultralytics YOLOv8 model for detecting and tracking people in video streams.</li>
+            <li><strong>Image Processing:</strong> PIL (Python Imaging Library) for handling and processing images on the backend.</li>
+        </ul>
+        
+        <h3>Architecture & Development</h3>
+        <ul class="feature-list">
+            <li><strong>Client-Server Architecture:</strong> Web and mobile clients communicate with Flask backend for AI processing and data management.</li>
+            <li><strong>Real-time Processing:</strong> Live video analysis using webcam/camera feeds with instant emotion and object detection.</li>
+            <li><strong>Responsive Design:</strong> Mobile-first approach ensuring optimal user experience on phones, tablets, and desktops.</li>
+            <li><strong>Cross-Platform:</strong> Single codebase for mobile (React Native/Expo) and web (HTML/CSS/JS) platforms.</li>
+            <li><strong>API Integration:</strong> RESTful API design for seamless communication between frontend and backend services.</li>
+        </ul>
+        
+        <div class="highlight-box">
+            <strong>Development Approach:</strong> Addy was built using modern web and mobile technologies, combining the power of artificial intelligence with user-friendly interfaces. The project leverages open-source machine learning models and frameworks to provide advanced features like facial expression analysis and real-time video processing, all while maintaining a simple and intuitive user experience.
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p><strong>Addy (Neuro-Nav)</strong> - Your journey to better mental health and emotional well-being starts here. Available on web and mobile platforms.</p>
+    </div>
+</body>
+</html>

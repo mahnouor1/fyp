@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Assessment - Neuro-Nav</title>
+  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    /* Mobile Container Styles */
+    .mobile-container {
+      width: 100%;
+      max-width: 411px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .assessment-container {
+      width: 100%;
+      max-width: 411px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 64px; /* Add padding to prevent content from being hidden behind footer */
+      min-height: 100vh;
+      position: relative;
+      overflow-y: auto;
+    }
+    
+    /* Photo Modal Styles */
+    .photo-modal {
+      position: fixed; left: 0; right: 0; bottom: 0; top: 0;
+      background: rgba(0,0,0,0.18); z-index: 1000; display: flex; align-items: flex-end; justify-content: center;
+    }
+    .photo-modal-content {
+      max-width: 411px;
+      width: 100%;
+      margin: 0 auto;
+      background: #fff; border-radius: 24px 24px 0 0; padding: 32px 0 16px 0; box-shadow: 0 -2px 16px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .photo-modal-title { font-size: 1.3em; font-weight: 500; margin-bottom: 18px; color: #666; }
+    .photo-modal-options { display: flex; justify-content: space-around; margin-bottom: 18px; }
+    .photo-modal-btn { background: none; border: none; font-size: 1em; color: #222; outline: none; cursor: pointer; }
+    .photo-modal-icon { font-size: 2em; }
+    .photo-modal-cancel {
+      background: #000000; color: #fff; border: none; border-radius: 24px; padding: 12px 0; width: 90%; font-size: 1.1em; font-weight: 500; margin: 0 auto; display: block; cursor: pointer;
+    }
+
+    /* Live Video Interface Styles */
+    .live-content {
+      width: 100%;
+      max-width: 411px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: calc(100vh - 120px); /* Account for header and continue button */
+      overflow: hidden; /* Prevent content scrolling */
+      padding-bottom: 64px; /* Add padding to prevent content from being hidden behind footer */
+    }
+
+    .live-video-container {
+      position: relative;
+      width: 100%;
+      height: 35vh; /* Reduce height to percentage of viewport */
+      min-height: 220px; /* Minimum height */
+      max-height: 280px; /* Maximum height */
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    #liveVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #liveCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .live-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 2;
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.5);
+      padding: 6px 10px;
+      border-radius: 16px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+
+    .live-indicator {
+      width: 8px;
+      height: 8px;
+      background: #ff4444;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    .live-mood-text {
+      background: rgba(0,0,0,0.5);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-weight: 500;
+      font-size: 0.9em;
+    }
+
+    .live-chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f8f9fa;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      max-height: calc(65vh - 140px); /* Remaining space minus buttons/padding */
+    }
+
+    .live-chat-messages {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
+    }
+
+    .live-chat-input {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background: white;
+      border-top: 1px solid #eee;
+    }
+
+    .live-chat-input input {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 20px;
+      background: #f0f2f5;
+      font-size: 0.95em;
+    }
+
+    .live-chat-input button {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: #000000;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .live-chat-input button:hover {
+      background: #2462cc;
+    }
+
+    .live-continue-btn {
+      width: calc(100% - 24px);
+      margin: 12px;
+      padding: 14px;
+      border: none;
+      border-radius: 20px;
+      background: #000;
+      color: white;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .live-continue-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Message Bubbles - More Compact */
+    .message {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.95em;
+      line-height: 1.3;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #000000;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: white;
+      color: #333;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* Assessment Header - More Compact */
+    .assessment-header {
+      width: 100%;
+      max-width: 411px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .live-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 2;
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.5);
+      padding: 6px 10px;
+      border-radius: 16px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+
+    .live-mood-text {
+      background: rgba(0,0,0,0.5);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-weight: 500;
+      font-size: 0.9em;
+    }
+
+    /* Ensure video fills container */
+    #liveVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #liveCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Fix iOS height issues */
+    @supports (-webkit-touch-callout: none) {
+      .mobile-container {
+        height: -webkit-fill-available;
+      }
+      .live-content {
+        height: calc(100vh - 120px - env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Message Bubbles */
+    .message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 1em;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #000000;
+      color: white;
+      border-bottom-right-radius: 5px;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: white;
+      color: #333;
+      border-bottom-left-radius: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    @media (max-width: 411px) {
+      .mobile-container,
+      .assessment-container,
+      .photo-modal-content,
+      .assessment-header,
+      .live-content {
+        max-width: 100%;
+        left: 0;
+        transform: none;
+      }
+    }
+
+    /* Back Button Styling */
+    .arrow-btn {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 56px;
+      width: 56px;
+      border: none;
+      background: none;
+      font-size: 24px;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 11;
+      padding: 0;
+      transition: background-color 0.2s;
+    }
+
+    .arrow-btn:active {
+      background-color: rgba(0,0,0,0.05);
+    }
+
+    /* Adjust header title to account for back button */
+    .assessment-header {
+      position: relative;
+    }
+
+    .assessment-title {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.2em;
+      margin: 0 48px; /* Make space for back button */
+    }
+
+    /* Add these new styles */
+    .primary-btn {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 12px;
+        background: #000000;
+        color: white;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .primary-btn:active {
+        background: #000000;
+    }
+
+    .secondary-btn {
+        width: 100%;
+        padding: 16px;
+        border: 2px solid #000000;
+        border-radius: 12px;
+        background: white;
+        color: #000000;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .secondary-btn:active {
+        background: #f0f7ff;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .input-group label {
+        font-size: 0.9em;
+        font-weight: 600;
+        color: #444;
+    }
+
+    .input-group input {
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        font-size: 1em;
+        transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+        border-color: #000000;
+        outline: none;
+    }
+
+    /* Live Continue Button Styles */
+    .live-continue-btn {
+      width: calc(100% - 24px);
+      margin: 12px;
+    }
+
+    /* Footer Navigation Styles */
+    .footer-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10000;
+        max-width: 411px;
+        margin: 0 auto;
+        background: white;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: space-around;
+        padding: 8px 0;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        color: #666;
+        font-size: 0.8em;
+        padding: 4px 0;
+    }
+
+    .nav-item.active {
+        color: #000000;
+    }
+
+    .nav-icon {
+        font-size: 1.5em;
+        margin-bottom: 4px;
+    }
+
+    /* Add modal styles and modal HTML for editing */
+    .modal-bg {
+      position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.18); z-index: 2000; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background: #fff; border-radius: 18px; padding: 32px 24px; min-width: 280px; max-width: 90vw; box-shadow: 0 2px 24px #0002; text-align: center;
+    }
+    .modal-content input, .modal-content select {
+      width: 90%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 1.1em; margin-bottom: 18px;
+    }
+    .modal-actions { display: flex; gap: 16px; justify-content: center; }
+    .modal-btn { padding: 10px 24px; border-radius: 8px; border: none; font-size: 1em; cursor: pointer; }
+    .modal-btn.save { background: #000000; color: #fff; }
+    .modal-btn.cancel { background: #eee; color: #333; }
+
+    /* Mood Selector Styles */
+    .mood-selector {
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .mood-path {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .mood-zigzag {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .mood-step {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      background: white;
+      border: 3px solid #000;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    .mood-step:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .mood-step.active {
+      background: #000;
+      color: white;
+    }
+
+    .mood-step svg {
+      width: 32px;
+      height: 32px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .mood-step.active svg {
+      stroke: white;
+    }
+
+    .mood-connector {
+      position: absolute;
+      width: 3px;
+      background: #000;
+      z-index: 1;
+    }
+
+    .mood-label {
+      position: absolute;
+      font-size: 0.9em;
+      font-weight: 500;
+      color: #666;
+      white-space: nowrap;
+    }
+
+    .mood-step:hover .mood-label {
+      color: #000;
+    }
+
+    .mood-step.active .mood-label {
+      color: #000;
+      font-weight: 600;
+    }
+
+    /* Custom SVG Icons */
+    .mood-icon-happy {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: draw 1s ease forwards;
+    }
+
+    .mood-icon-calm {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: draw 1s ease forwards;
+    }
+
+    .mood-icon-neutral {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: draw 1s ease forwards;
+    }
+
+    .mood-icon-anxious {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: draw 1s ease forwards;
+    }
+
+    .mood-icon-sad {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 0;
+      animation: draw 1s ease forwards;
+    }
+
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 100;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Welcome Page -->
+  <div id="welcomePage" class="mobile-container">
+    <div style="height: 100%; display: flex; flex-direction: column; padding: 24px;">
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <div style="font-size: 3em; margin-bottom: 24px;">👋</div>
+            <h1 style="font-size: 2em; margin-bottom: 16px;">Welcome to Addy</h1>
+            <p style="color: #666; font-size: 1.1em; margin-bottom: 32px;">Your personal AI companion for emotional well-being</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+            <button onclick="showPage('loginPage')" class="primary-btn">Login</button>
+            <button onclick="showPage('signupPage')" class="secondary-btn">Create Account</button>
+            <button onclick="tryDemo()" class="secondary-btn" style="background:#eaf4ff;color:#000;">Try Demo</button>
+        </div>
+    </div>
+  </div>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="mobile-container" style="display: none;">
+    <div class="assessment-header">
+        <button class="arrow-btn left-arrow" onclick="showPage('welcomePage')">&#8592;</button>
+        <span class="assessment-title">Login</span>
+    </div>
+    <div style="height: calc(100% - 56px); display: flex; flex-direction: column; padding: 24px;">
+        <div style="flex: 1;">
+            <form id="loginForm" onsubmit="handleLogin(event)" style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="input-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="primary-btn">Login</button>
+            </form>
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="#" onclick="showPage('forgotPasswordPage')" style="color: #000000; text-decoration: none;">Forgot Password?</a>
+            </div>
+        </div>
+        <div style="text-align: center; padding: 16px 0;">
+            <span style="color: #666;">Don't have an account? </span>
+            <a href="#" onclick="showPage('signupPage')" style="color: #000000; text-decoration: none;">Sign Up</a>
+        </div>
+    </div>
+  </div>
+
+  <!-- Signup Page -->
+  <div id="signupPage" class="mobile-container" style="display: none;">
+    <div class="assessment-header">
+        <button class="arrow-btn left-arrow" onclick="showPage('welcomePage')">&#8592;</button>
+        <span class="assessment-title">Create Account</span>
+    </div>
+    <div style="height: calc(100% - 56px); display: flex; flex-direction: column; padding: 24px;">
+        <div style="flex: 1;">
+            <form id="signupForm" onsubmit="handleSignup(event)" style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="input-group">
+                    <label for="signupName">Full Name</label>
+                    <input type="text" id="signupName" required placeholder="Enter your full name">
+                </div>
+                <div class="input-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" required placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" required placeholder="Create a password">
+                </div>
+                <div class="input-group">
+                    <label for="signupConfirmPassword">Confirm Password</label>
+                    <input type="password" id="signupConfirmPassword" required placeholder="Confirm your password">
+                </div>
+                <button type="submit" class="primary-btn">Create Account</button>
+            </form>
+        </div>
+        <div style="text-align: center; padding: 16px 0;">
+            <span style="color: #666;">Already have an account? </span>
+            <a href="#" onclick="showPage('loginPage')" style="color: #000000; text-decoration: none;">Login</a>
+        </div>
+    </div>
+  </div>
+
+  <div class="mobile-container">
+    <div class="assessment-container">
+      <div class="assessment-header">
+        <button class="arrow-btn left-arrow" id="backBtn">&#8592;</button>
+        <span class="assessment-title">Setup Profile</span>
+      </div>
+      <div id="assessmentStep"></div>
+      <button class="assessment-continue" id="continueBtn">Continue <span style="font-size:1.2em;">→</span></button>
+    </div>
+  </div>
+  <div class="footer-nav">
+    <a href="chat.html" class="nav-item">
+        <div class="nav-icon">💬</div>
+        <span>Chat</span>
+    </a>
+    <a href="#dashboardPage" class="nav-item" onclick="showPage('dashboardPage'); return false;">
+        <div class="nav-icon">📊</div>
+        <span>Dashboard</span>
+    </a>
+    <a href="planner.html" class="nav-item">
+        <div class="nav-icon">📅</div>
+        <span>Planner</span>
+    </a>
+    <a href="account.html" class="nav-item">
+        <div class="nav-icon">👤</div>
+        <span>Account</span>
+    </a>
+  </div>
+  <!-- Camera/Gallery Modal -->
+  <div id="photoModal" class="photo-modal" style="display:none;">
+    <div class="photo-modal-content">
+      <div class="photo-modal-title">Choose from</div>
+      <div class="photo-modal-options">
+        <button class="photo-modal-btn" id="cameraBtn">
+          <span class="photo-modal-icon">📷</span><br>Camera
+        </button>
+        <button class="photo-modal-btn" id="galleryBtn">
+          <span class="photo-modal-icon">🖼️</span><br>Gallery
+        </button>
+        <button class="photo-modal-btn" id="liveBtn">
+          <span class="photo-modal-icon">🎥</span><br>Live Interaction
+        </button>
+      </div>
+      <button class="photo-modal-cancel" id="photoModalCancel">CANCEL</button>
+    </div>
+  </div>
+  <!-- Custom Camera Modal -->
+  <div id="customCameraModal" class="photo-modal" style="display:none;align-items:center;justify-content:center;">
+    <div class="photo-modal-content" style="max-width:340px;">
+      <div class="photo-modal-title">Take a Photo</div>
+      <video id="cameraVideo" autoplay playsinline style="width:100%;max-width:320px;border-radius:16px;"></video>
+      <button class="photo-modal-cancel" id="cameraCaptureBtn" style="margin:16px 0 0 0;background:#000000;">CAPTURE</button>
+      <button class="photo-modal-cancel" id="cameraCloseBtn" style="margin-top:8px;">CLOSE</button>
+    </div>
+  </div>
+  <!-- Hidden file inputs for camera and gallery -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
+  <input type="file" id="galleryInput" accept="image/*" style="display:none;">
+  <!-- Preview for selected/taken image -->
+  <div id="photoPreviewModal" class="photo-modal" style="display:none;align-items:center;justify-content:center;">
+    <div class="photo-modal-content" style="max-width:340px;">
+      <div class="photo-modal-title">Preview</div>
+      <img id="photoPreviewImg" src="" alt="Preview" style="max-width:90%;max-height:260px;border-radius:16px;margin-bottom:18px;"/>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="photo-modal-cancel" id="photoPreviewCancel" style="background:#ccc;color:#222;">CANCEL</button>
+        <button class="photo-modal-cancel" id="photoPreviewProcess" style="background:#000000;">PROCESS</button>
+      </div>
+    </div>
+  </div>
+  <!-- Result Page -->
+  <div id="resultPage" class="mobile-container" style="display:none;">
+    <div class="assessment-header">
+      <button class="arrow-btn left-arrow" id="resultBackBtn">&#8592;</button>
+      <span class="assessment-title">Analysis Result</span>
+    </div>
+    <div style="margin-top:24px;position:relative;text-align:center;">
+      <div id="resultImgWrap" style="position:relative;"></div>
+    </div>
+    <div id="resultMoodText" style="font-size:1.3em;font-weight:500;margin:24px 0 0 0;"></div>
+    <!-- Chat UI for image result -->
+    <div id="resultChatWrap" style="width:100%;max-width:340px;margin:32px auto 0 auto;">
+      <div id="resultChat" style="background:#f7faff;border-radius:16px;padding:16px;min-height:120px;max-height:220px;overflow-y:auto;"></div>
+      <form id="resultChatForm" style="display:flex;gap:8px;margin-top:8px;">
+        <input id="resultChatInput" type="text" placeholder="Type your message..." style="flex:1;padding:10px 14px;border-radius:16px;border:1px solid #ccc;font-size:1em;" autocomplete="off" />
+        <button type="submit" style="background:#000000;color:#fff;border:none;border-radius:16px;padding:0 18px;font-size:1.2em;">➤</button>
+      </form>
+      <button id="resultChatCompleteBtn" style="margin:18px auto 0 auto;display:block;padding:12px 32px;font-size:1.1em;background:#000000;color:#fff;border:none;border-radius:18px;">Complete</button>
+    </div>
+    <button id="resultContinueBtn" style="margin:32px 0 0 0;padding:16px 36px;font-size:1.2em;background:#000;color:#fff;border:none;border-radius:24px;">Continue</button>
+  </div>
+  <!-- Live Interaction Page -->
+  <div id="livePage" class="mobile-container" style="display:none;">
+    <div class="assessment-header">
+      <button class="arrow-btn left-arrow" id="liveBackBtn">&#8592;</button>
+      <span class="assessment-title">Live Interaction</span>
+    </div>
+    <div class="live-content">
+      <div id="liveVideoWrap" class="live-video-container">
+        <video id="liveVideo" autoplay playsinline muted></video>
+        <canvas id="liveCanvas"></canvas>
+        <div class="live-overlay">
+          <div class="live-status">
+            <div class="live-indicator"></div>
+            <span>LIVE</span>
+    </div>
+          <div id="liveMoodText" class="live-mood-text"></div>
+        </div>
+      </div>
+      <div class="live-chat-container">
+        <div id="liveChat" class="live-chat-messages"></div>
+        <form id="liveChatForm" class="live-chat-input">
+          <input id="liveChatInput" type="text" placeholder="Type your message..." autocomplete="off">
+          <button type="submit">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+            </svg>
+          </button>
+      </form>
+    </div>
+    </div>
+    <button id="liveContinueBtn" class="live-continue-btn">Continue</button>
+  </div>
+  <!-- Congrats Page -->
+  <div id="congratsPage" class="mobile-container" style="display:none;">
+    <div class="assessment-header">
+      <button class="arrow-btn left-arrow" id="congratsBackBtn">&#8592;</button>
+      <span class="assessment-title">Congratulations</span>
+    </div>
+    <h1 style="margin-top:80px;font-size:2.2em;font-weight:600;">Congrats!</h1>
+    <div style="margin:24px 0 0 0;font-size:1.1em;text-align:center;max-width:320px;">
+      You've completed your personalized setup!<br>
+      Now let's check how you're feeling today and customize your journey with Addy. ✨
+    </div>
+    <div style="margin:48px 0 32px 0;position:relative;">
+      <div style="position:absolute;left:18px;top:18px;width:90px;height:90px;background:#000;border-radius:50%;z-index:0;"></div>
+      <div style="position:absolute;right:18px;bottom:18px;width:90px;height:90px;background:#000;border-radius:50%;z-index:0;"></div>
+      <div style="width:110px;height:110px;background:#eaf4ff;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:1;position:relative;">
+        <span style="font-size:3.2em;">👍</span>
+      </div>
+    </div>
+    <button style="margin-top:24px;padding:16px 36px;font-size:1.2em;background:#000;color:#fff;border:none;border-radius:24px;">✓</button>
+  </div>
+  <!-- Daily Report Page -->
+  <div id="reportPage" class="mobile-container" style="display:none;flex-direction:column;min-height:100vh;">
+    <div class="assessment-header">
+      <button class="arrow-btn left-arrow" id="reportBackBtn">&#8592;</button>
+      <span class="assessment-title">Daily Report</span>
+    </div>
+    <div id="reportScroll" style="flex:1;overflow-y:auto;margin:0 auto;max-width:340px;text-align:left;padding-bottom:90px;">
+      <div style="margin-bottom:28px;">
+        <div style="font-size:2em;margin-bottom:8px;">📝</div>
+        <div style="font-size:1.45em;font-weight:800;color:#20506a;line-height:1.15;margin-bottom:2px;">
+          Your Daily Report<br>With Addy!
+        </div>
+      </div>
+      <!-- Mood Detection -->
+      <div style="margin-bottom:28px;">
+        <div style="font-weight:700;font-size:1.08em;margin-bottom:2px;">
+          <span style="color:#e57373;font-size:1.1em;">❤️‍🩹 Mood Detection:</span>
+        </div>
+        <div style="margin-left:2px;">
+          You are currently feeling <span id="reportMood" style="font-weight:600;">[Detected Emotion]</span>.<br>
+          <span style="color:#888;">We have tailored today's activities to match your emotional needs.</span>
+        </div>
+      </div>
+      <!-- Today's Goal -->
+      <div style="margin-bottom:28px;">
+        <div style="font-weight:700;font-size:1.08em;margin-bottom:2px;">
+          <span style="color:#ffb300;font-size:1.1em;">🎯 Today's Goal:</span>
+        </div>
+        <div style="margin-left:2px;">
+          Your goal today is: <span id="reportGoal" style="font-weight:600;">[User's Goal]</span><br>
+          <span style="color:#888;">Stay focused! Addy will help you break it into small steps.</span>
+        </div>
+      </div>
+      <!-- Medication Status -->
+      <div style="margin-bottom:28px;">
+        <div style="font-weight:700;font-size:1.08em;margin-bottom:2px;">
+          <span style="color:#ff9800;font-size:1.1em;">💊 Medication Status:</span>
+        </div>
+        <div style="margin-left:2px;">
+          <span id="reportMedication" style="font-weight:600;">[Yes/No]</span> – Medication reported.<br>
+          <span style="color:#888;">Remember: consistency in health routines matters!</span>
+        </div>
+      </div>
+      <!-- Chatbot Reflection -->
+      <div style="margin-bottom:28px;">
+        <div style="font-weight:700;font-size:1.08em;margin-bottom:2px;">
+          <span style="color:#607d8b;font-size:1.1em;">🤖 Chatbot Reflection:</span>
+        </div>
+        <div style="margin-left:2px;">
+          <span id="reportChatbot" style="font-weight:600;">[Chatbot summary]</span>
+        </div>
+      </div>
+      <!-- Encouragement -->
+      <div style="margin-bottom:12px;">
+        <div style="font-weight:700;font-size:1.08em;margin-bottom:2px;">
+          <span style="color:#90caf9;font-size:1.1em;">💡 Remember:</span>
+        </div>
+        <div style="margin-left:2px;">
+          Addy is here to support you —<br>
+          <span style="color:#888;">one step at a time!<br>You're doing amazing. <span style="font-size:1.1em;">✨</span></span>
+        </div>
+      </div>
+    <div style="margin:40px 0 0 0;display:flex;gap:18px;justify-content:center;">
+        <button id="editAssessmentBtn" style="background:#000;color:#fff;border:none;border-radius:12px;padding:14px 18px;font-size:1.3em;cursor:pointer;">
+        <span style="font-size:1.2em;">✉️</span>
+      </button>
+        <button id="editChatBtn" style="background:#000;color:#fff;border:none;border-radius:12px;padding:14px 18px;font-size:1.3em;cursor:pointer;">
+        <span style="font-size:1.2em;">✏️</span>
+      </button>
+    </div>
+    <button id="reportContinueBtn" style="margin:32px auto 0 auto;display:block;padding:16px 36px;font-size:1.2em;background:#000000;color:#fff;border:none;border-radius:24px;">Continue</button>
+    </div>
+  </div>
+  <!-- Dashboard Page -->
+  <div id="dashboardPage" class="mobile-container dashboard-scrollable" style="display:none;background:#f8f9fa;flex-direction:column;min-height:100vh;overflow-y:auto;position:relative;">
+    <div class="assessment-header" style="background:#fff;box-shadow:0 2px 12px rgba(0,0,0,0.05);">
+      <button class="arrow-btn left-arrow" id="dashboardBackBtn">&#8592;</button>
+      <span class="assessment-title" style="font-size:1.3em;font-weight:700;">Welcome to Addy!</span>
+      </div>
+    <div style="padding:24px 0 0 0;width:100%;text-align:center;">
+      <div class="dashboard-filters" style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;padding:0 16px;">
+        <button class="dashboard-filter-btn active" style="background:#111;color:#fff;border:none;border-radius:18px;padding:8px 20px;font-size:0.95em;font-weight:600;transition:all 0.2s;">All</button>
+        <button class="dashboard-filter-btn" style="background:#fff;color:#000000;border:1.5px solid #000000;border-radius:18px;padding:8px 20px;font-size:0.95em;font-weight:600;transition:all 0.2s;">Tutor Chat</button>
+        <button class="dashboard-filter-btn" style="background:#fff;color:#000000;border:1.5px solid #000000;border-radius:18px;padding:8px 20px;font-size:0.95em;font-weight:600;transition:all 0.2s;">To-do-List</button>
+        <button class="dashboard-filter-btn" style="background:#fff;color:#000000;border:1.5px solid #000000;border-radius:18px;padding:8px 20px;font-size:0.95em;font-weight:600;transition:all 0.2s;">Mood</button>
+    </div>
+        </div>
+    <div style="width:100%;max-width:420px;margin:0 auto;">
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">Tutor Chat</div>
+        <div class="dashboard-card-grid">
+          <a href="write-article.html" class="dashboard-card">
+            <div class="dashboard-card-icon">📝</div>
+            <div class="dashboard-card-title">Write an Article</div>
+            <div class="dashboard-card-desc">Generate well-written articles on any topic.</div>
+          </a>
+          <a href="summarize.html" class="dashboard-card">
+            <div class="dashboard-card-icon">📄</div>
+            <div class="dashboard-card-title">Summarize (TL;DR)</div>
+            <div class="dashboard-card-desc">Extract key points from long texts.</div>
+          </a>
+          <a href="pdf-summarizer.html" class="dashboard-card">
+            <div class="dashboard-card-icon">📑</div>
+            <div class="dashboard-card-title">PDF Summarizer</div>
+            <div class="dashboard-card-desc">Summarize the content of PDF files instantly.</div>
+          </a>
+        </div>
+      </div>
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">To-Do-List & Voice Assistant</div>
+        <div class="dashboard-card-grid">
+          <a href="make-list.html" class="dashboard-card">
+            <div class="dashboard-card-icon">🗒️</div>
+            <div class="dashboard-card-title">Make a List</div>
+            <div class="dashboard-card-desc">Organize your tasks and goals.</div>
+          </a>
+          <a href="voice-assistant.html" class="dashboard-card">
+            <div class="dashboard-card-icon">🎤</div>
+            <div class="dashboard-card-title">Voice Assistant</div>
+            <div class="dashboard-card-desc">Talk to Addy hands-free.</div>
+          </a>
+        </div>
+        </div>
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">Mood & Report</div>
+        <div class="dashboard-card-grid">
+          <a href="detect-mood.html" class="dashboard-card">
+            <div class="dashboard-card-icon">✉️</div>
+            <div class="dashboard-card-title">Detect Mood</div>
+            <div class="dashboard-card-desc">Track your emotional well-being.</div>
+          </a>
+          <a href="report.html" class="dashboard-card">
+            <div class="dashboard-card-icon">📰</div>
+            <div class="dashboard-card-title">Report</div>
+            <div class="dashboard-card-desc">View your daily progress.</div>
+          </a>
+      </div>
+        </div>
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">Productivity</div>
+        <div class="dashboard-card-grid">
+          <a href="alarm.html" class="dashboard-card">
+            <div class="dashboard-card-icon">⏰</div>
+            <div class="dashboard-card-title">Set Alarm</div>
+            <div class="dashboard-card-desc">Set an alarm for your task and get notified!</div>
+          </a>
+        </div>
+      </div>
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">Others</div>
+        <div class="dashboard-card-grid">
+          <a href="create-conversation.html" class="dashboard-card">
+            <div class="dashboard-card-icon">💬</div>
+            <div class="dashboard-card-title">Create Conversation</div>
+            <div class="dashboard-card-desc">Practice social interactions.</div>
+          </a>
+          <a href="tell-a-joke.html" class="dashboard-card">
+            <div class="dashboard-card-icon">😂</div>
+            <div class="dashboard-card-title">Tell a Joke</div>
+            <div class="dashboard-card-desc">Lighten up your day.</div>
+          </a>
+        </div>
+      </div>
+        </div>
+    <style>
+      .dashboard-section {
+        margin-bottom: 32px;
+      }
+      .dashboard-section-title {
+        font-size: 1.15em;
+        font-weight: 700;
+        margin: 24px 0 12px 0;
+        color: #111;
+        border-bottom: 1.5px solid #eee;
+        padding-bottom: 6px;
+        letter-spacing: 0.01em;
+      }
+      .dashboard-card-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        padding: 0 8px;
+      }
+      .dashboard-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 2px 12px #0001;
+        padding: 22px 12px 16px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        transition: box-shadow 0.2s, transform 0.2s;
+        border: 1.5px solid #f2f2f2;
+      }
+      .dashboard-card:hover {
+        box-shadow: 0 6px 24px #0002;
+        transform: translateY(-2px) scale(1.03);
+      }
+      .dashboard-card-icon {
+        font-size: 2.1em;
+        margin-bottom: 10px;
+        background: #f7f7f7;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dashboard-card-title {
+        font-weight: 700;
+        font-size: 1.08em;
+        color: #111;
+        margin-bottom: 4px;
+        text-align: center;
+      }
+      .dashboard-card-desc {
+        font-size: 0.93em;
+        color: #666;
+        text-align: center;
+        line-height: 1.4;
+      }
+    </style>
+    <button id="dashboardContinueBtn" class="primary-btn" style="margin:32px 0 24px 0;background:linear-gradient(45deg,#000000,#64b5f6);border:none;color:#fff;padding:16px 36px;font-size:1.2em;border-radius:24px;font-weight:600;box-shadow:0 4px 20px rgba(41,121,255,0.2);transition:transform 0.2s,box-shadow 0.2s;">Continue</button>
+    <div style="height:32px;"></div>
+  </div>
+  <style>
+    .photo-modal {
+      position: fixed; left: 0; right: 0; bottom: 0; top: 0;
+      background: rgba(0,0,0,0.18); z-index: 1000; display: flex; align-items: flex-end; justify-content: center;
+    }
+    .photo-modal-content {
+      background: #fff; border-radius: 24px 24px 0 0; width: 100%; max-width: 420px; padding: 32px 0 16px 0; box-shadow: 0 -2px 16px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .photo-modal-title { font-size: 1.3em; font-weight: 500; margin-bottom: 18px; color: #666; }
+    .photo-modal-options { display: flex; justify-content: space-around; margin-bottom: 18px; }
+    .photo-modal-btn { background: none; border: none; font-size: 1em; color: #222; outline: none; cursor: pointer; }
+    .photo-modal-icon { font-size: 2em; }
+    .photo-modal-cancel {
+      background: #000000; color: #fff; border: none; border-radius: 24px; padding: 12px 0; width: 90%; font-size: 1.1em; font-weight: 500; margin: 0 auto; display: block; cursor: pointer;
+    }
+    @media (max-width: 500px) {
+      .photo-modal-content { max-width: 100vw; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script>
+    // Assessment steps
+    const steps = [
+      {
+        type: 'goal',
+        question: "What's your Goal for today?",
+        options: [
+          {icon: '🤍', text: 'I wanna reduce stress', value: 'reduce-stress'},
+          {icon: '👁️‍🗨️', text: 'I wanna try AI Therapy', value: 'ai-therapy'},
+          {icon: '🚩', text: 'I want to cope with trauma', value: 'cope-trauma'},
+          {icon: '😊', text: 'I want to be a better person', value: 'better-person'},
+          {icon: '🦉', text: 'Just trying out the app, mate!', value: 'just-trying'}
+        ]
+      },
+      {
+        type: 'age',
+        question: "What's your age?"
+      },
+      {
+        type: 'sleep',
+        question: "How would you rate your sleep quality?",
+        options: [
+          { label: "Excellent", hours: "7-9 HOURS", icon: "😊", color: "#7AC47A" },
+          { label: "Good", hours: "6-7 HOURS", icon: "🙂", color: "#FFD34E" },
+          { label: "Fair", hours: "5 HOURS", icon: "😐", color: "#BCA18A" },
+          { label: "Poor", hours: "3-4 HOURS", icon: "😟", color: "#FF7A3D" },
+          { label: "Worst", hours: "<3 HOURS", icon: "😵‍💫", color: "#A18AFF" }
+        ]
+      },
+      {
+        type: 'mood',
+        question: "How would you describe your mood?",
+        moods: [
+          { label: "Neutral", emoji: "😐", color: "#FFD34E" },
+          { label: "Relaxed", emoji: "😌", color: "#7AC47A" },
+          { label: "Angry", emoji: "😡", color: "#FF7A3D" },
+          { label: "Happy", emoji: "😁", color: "#7AC4C4" },
+          { label: "Confident", emoji: "😎", color: "#A18AFF" },
+          { label: "Stressed", emoji: "😣", color: "#FFB84E" },
+          { label: "Excited", emoji: "🤩", color: "#FF6FD8" },
+          { label: "Sad", emoji: "😢", color: "#4E7AFF" },
+          { label: "Depressed", emoji: "😞", color: "#BCA18A" },
+          { label: "Anxiety", emoji: "😰", color: "#FF4E7A" }
+        ]
+      },
+      {
+        type: 'medication',
+        question: "Are you taking any medications?",
+        options: [
+          { icon: "🧪", label: "Prescribed Medications" },
+          { icon: "💊", label: "Over the Counter Supplements" },
+          { icon: "⏸️", label: "I'm not taking any" },
+          { icon: "❌", label: "Prefer not to say" }
+        ]
+      },
+      {
+        type: 'stress',
+        question: "How would you rate your stress level?",
+        levels: [
+          { value: 1, label: "You Are Very Relaxed." },
+          { value: 2, label: "You Are Slightly Stressed." },
+          { value: 3, label: "You Are Somewhat Stressed." },
+          { value: 4, label: "You Are Quite Stressed." },
+          { value: 5, label: "You Are Extremely Stressed Out." }
+        ]
+      },
+      {
+        type: 'emotion',
+        question: "Emotion Analysis",
+        description: "Now we'll scan your Face for better assessment. Please ensure the following:",
+        checklist: [
+          "Brightly lit room and environment",
+          "Hi-resolution camera capture",
+          "Clear body pose & anatomy"
+        ],
+        image: "emotion-analysis.svg"
+      }
+    ];
+    let currentStep = 0;
+    let answers = {};
+    let lastDetectedMood = null;
+
+    function renderStep() {
+      const container = document.getElementById('assessmentStep');
+      container.innerHTML = '';
+      if (steps[currentStep].type === 'goal') {
+        container.innerHTML = `
+          <h2 class="assessment-question">${steps[0].question}</h2>
+          <form class="assessment-options" id="assessmentForm">
+            ${steps[0].options.map((opt, i) => `
+              <label class="assessment-option${answers.goal === opt.value || (!answers.goal && i === 1) ? ' selected' : ''}">
+                <span class="option-icon">${opt.icon}</span>
+                <span class="option-text">${opt.text}</span>
+                <input type="radio" name="goal" value="${opt.value}"${answers.goal === opt.value || (!answers.goal && i === 1) ? ' checked' : ''}>
+                <span class="custom-radio"></span>
+              </label>
+            `).join('')}
+          </form>
+        `;
+        // Option selection logic
+        const form = container.querySelector('#assessmentForm');
+        if (form) {
+          form.addEventListener('click', function(e) {
+            let label = e.target.closest('.assessment-option');
+            if (!label) return;
+            // Remove selected from all, add to clicked
+            form.querySelectorAll('.assessment-option').forEach(opt => opt.classList.remove('selected'));
+            label.classList.add('selected');
+            // Set the radio
+            const radio = label.querySelector('input[type=radio]');
+            radio.checked = true;
+            answers.goal = radio.value;
+            // Go to age step
+            setTimeout(() => {
+              currentStep = 1;
+              renderStep();
+            }, 80);
+          });
+        }
+      } else if (steps[currentStep].type === 'age') {
+        let age = answers.age ? answers.age : 18;
+        container.innerHTML = `
+          <div class="age-circular-center">
+            <h2 class="assessment-question">${steps[1].question}</h2>
+            <div class="age-circular-picker">
+              <div class="age-circ-above">${age > 15 ? `<div class='age-circ age-circ-small' id='agePrev'>${age-1}</div>` : ''}</div>
+              <div class="age-circ-main-wrap">
+                <button class="age-circ-arrow up" id="ageDown">&#8593;</button>
+                <div class="age-circ age-circ-main">${age}</div>
+                <button class="age-circ-arrow down" id="ageUp">&#8595;</button>
+              </div>
+              <div class="age-circ-below">${age < 99 ? `<div class='age-circ age-circ-small' id='ageNext'>${age+1}</div>` : ''}</div>
+            </div>
+          </div>
+        `;
+        // Black & white, larger, bold styles
+        const style = document.createElement('style');
+        style.textContent = `
+          .age-circular-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 70vh;
+            position: relative;
+            z-index: 1;
+          }
+          .age-circular-picker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            margin-top: 32px;
+            position: relative;
+          }
+          .age-circ-above, .age-circ-below {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          .age-circ-main-wrap {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            position: relative;
+          }
+          .age-circ {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #111;
+            color: #fff;
+            font-weight: 800;
+            box-shadow: 0 0 0 6px #fff, 0 4px 32px 0 #0002;
+            border: 4px solid #111;
+            transition: all 0.3s cubic-bezier(.4,2,.6,1);
+            user-select: none;
+          }
+          .age-circ-main {
+            width: 180px;
+            height: 180px;
+            font-size: 4.2em;
+            z-index: 2;
+            position: relative;
+            background: #111;
+            box-shadow: 0 8px 48px 0 #0004, 0 0 0 12px #fff;
+            border: 6px solid #111;
+            animation: circPulseBW 2.5s infinite;
+          }
+          @keyframes circPulseBW {
+            0%, 100% { box-shadow: 0 8px 48px 0 #0004, 0 0 0 12px #fff; }
+            50% { box-shadow: 0 16px 64px 0 #0006, 0 0 0 24px #fff2; }
+          }
+          .age-circ-small {
+            width: 64px;
+            height: 64px;
+            font-size: 2.1em;
+            opacity: 0.35;
+            background: #222;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 12px #0002;
+            filter: none;
+          }
+          .age-circ-arrow {
+            background: #fff;
+            color: #111;
+            border: 3px solid #111;
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            font-size: 2.2em;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px #0002;
+            cursor: pointer;
+            outline: none;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            transition: background 0.2s, box-shadow 0.2s;
+          }
+          .age-circ-arrow.up {
+            top: -56px;
+          }
+          .age-circ-arrow.down {
+            bottom: -56px;
+          }
+          .age-circ-arrow:active {
+            background: #eee;
+            box-shadow: 0 2px 16px #0003;
+          }
+          @media (max-width: 600px) {
+            .age-circ-main { width: 120px; height: 120px; font-size: 2.2em; border-width: 4px; }
+            .age-circ-small { width: 40px; height: 40px; font-size: 1.1em; border-width: 2px; }
+            .age-circ-arrow { width: 40px; height: 40px; font-size: 1.2em; border-width: 2px; }
+            .age-circular-picker { gap: 18px; }
+            .age-circ-above, .age-circ-below { height: 40px; }
+          }
+        `;
+        document.head.appendChild(style);
+        // Circular picker logic
+        function updateCircular(newAge) {
+          answers.age = newAge;
+          // Update main
+          const main = container.querySelector('.age-circ-main');
+          main.textContent = newAge;
+          // Update above/below
+          const above = container.querySelector('.age-circ-above');
+          const below = container.querySelector('.age-circ-below');
+          above.innerHTML = newAge > 15 ? `<div class='age-circ age-circ-small' id='agePrev'>${newAge-1}</div>` : '';
+          below.innerHTML = newAge < 99 ? `<div class='age-circ age-circ-small' id='ageNext'>${newAge+1}</div>` : '';
+        }
+        document.getElementById('ageDown').onclick = () => {
+          if ((answers.age || age) > 15) updateCircular((answers.age || age) - 1);
+        };
+        document.getElementById('ageUp').onclick = () => {
+          if ((answers.age || age) < 99) updateCircular((answers.age || age) + 1);
+        };
+        // Also allow clicking small circles
+        container.addEventListener('click', e => {
+          if (e.target.id === 'agePrev') updateCircular((answers.age || age) - 1);
+          if (e.target.id === 'ageNext') updateCircular((answers.age || age) + 1);
+        });
+        updateCircular(age);
+      } else if (steps[currentStep].type === 'sleep') {
+        const opts = steps[currentStep].options.map((opt, i) => {
+          // Custom SVG icons for each sleep quality
+          let iconSVG = '';
+          if (i === 0) iconSVG = `<svg width='32' height='32' viewBox='0 0 32 32' fill='none'><circle cx='16' cy='16' r='8' stroke='#111' stroke-width='2' fill='white'/><g stroke='#111' stroke-width='2'><line x1='16' y1='2' x2='16' y2='7'/><line x1='16' y1='25' x2='16' y2='30'/><line x1='2' y1='16' x2='7' y2='16'/><line x1='25' y1='16' x2='30' y2='16'/><line x1='6.2' y1='6.2' x2='9.8' y2='9.8'/><line x1='22.2' y1='22.2' x2='25.8' y2='25.8'/><line x1='6.2' y1='25.8' x2='9.8' y2='22.2'/><line x1='22.2' y1='9.8' x2='25.8' y2='6.2'/></g></svg>`; // Sun/star
+          else if (i === 1) iconSVG = `<svg width='32' height='32' viewBox='0 0 32 32' fill='none'><ellipse cx='20' cy='20' rx='10' ry='7' fill='white' stroke='#111' stroke-width='2'/><ellipse cx='12' cy='22' rx='6' ry='4' fill='white' stroke='#111' stroke-width='2'/></svg>`; // Cloud
+          else if (i === 2) iconSVG = `<svg width='32' height='32' viewBox='0 0 32 32'><rect x='8' y='15' width='16' height='2' rx='1' fill='#111'/></svg>`; // Dash
+          else if (i === 3) iconSVG = `<svg width='32' height='32' viewBox='0 0 32 32'><path d='M24 16a8 8 0 1 1-8-8' stroke='#111' stroke-width='2' fill='none'/></svg>`; // Crescent moon
+          else if (i === 4) iconSVG = `<svg width='32' height='32' viewBox='0 0 32 32'><ellipse cx='16' cy='22' rx='10' ry='6' fill='white' stroke='#111' stroke-width='2'/><path d='M10 22c1-2 3-3 6-3s5 1 6 3' stroke='#111' stroke-width='2' fill='none'/><line x1='12' y1='18' x2='12' y2='20' stroke='#111' stroke-width='2'/><line x1='20' y1='18' x2='20' y2='20' stroke='#111' stroke-width='2'/></svg>`; // Storm cloud
+          return { ...opt, iconSVG };
+        });
+        let selectedIdx = opts.findIndex(opt => opt.label === answers.sleep);
+        if (selectedIdx === -1) selectedIdx = 0;
+        const pathPoints = opts.map((_, i) => {
+          const x = 60 + (i % 2 === 0 ? 0 : 180);
+          const y = 60 + i * 70;
+          return { x, y };
+        });
+        const pathD = pathPoints.map((pt, i) => i === 0 ? `M${pt.x},${pt.y}` : `L${pt.x},${pt.y}`).join(' ');
+        container.innerHTML = `
+          <h2 class="assessment-question">${steps[currentStep].question}</h2>
+          <div class="sleep-path-wrap">
+            <svg class="sleep-path-svg" width="320" height="420" viewBox="0 0 320 420">
+              <path d="${pathD}" fill="none" stroke="#111" stroke-width="5" opacity="0.13" />
+              ${opts.map((opt, i) => {
+                const pt = pathPoints[i];
+                return `<g class="sleep-path-stop${selectedIdx === i ? ' selected' : ''}" data-idx="${i}">
+                  <circle cx="${pt.x}" cy="${pt.y}" r="${selectedIdx === i ? 28 : 18}" fill="${selectedIdx === i ? '#111' : '#fff'}" stroke="#111" stroke-width="3" />
+                  <foreignObject x="${pt.x-16}" y="${pt.y-16}" width="32" height="32"><div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;">${opt.iconSVG}</div></foreignObject>
+                </g>`;
+              }).join('')}
+              <!-- Animated walker -->
+              <circle class="sleep-path-walker" cx="${pathPoints[selectedIdx].x}" cy="${pathPoints[selectedIdx].y}" r="12" fill="#fff" stroke="#111" stroke-width="4" />
+            </svg>
+            <div class="sleep-path-labels">
+              ${opts.map((opt, i) => {
+                return `<div class="sleep-path-label${selectedIdx === i ? ' selected' : ''}" data-idx="${i}" style="left:${pathPoints[i].x-60}px;top:${pathPoints[i].y+38}px;">
+                  <div class="sleep-path-label-main">${opt.label}</div>
+                  <div class="sleep-path-label-hours"><span class="sleep-path-label-clock">🕒</span> ${opt.hours}</div>
+                </div>`;
+              }).join('')}
+                </div>
+          </div>
+        `;
+        // Path styles
+        const style = document.createElement('style');
+        style.textContent = `
+          .sleep-path-wrap {
+            width: 100%;
+            max-width: 420px;
+            margin: 36px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 420px;
+          }
+          .sleep-path-svg {
+            width: 100%;
+            max-width: 320px;
+            display: block;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+          }
+          .sleep-path-stop {
+            cursor: pointer;
+            transition: opacity 0.2s, filter 0.2s;
+            filter: none;
+          }
+          .sleep-path-stop.selected {
+            filter: drop-shadow(0 4px 16px #0002);
+          }
+          .sleep-path-walker {
+            transition: cx 0.5s, cy 0.5s;
+            z-index: 2;
+          }
+          .sleep-path-labels {
+            position: absolute;
+            left: 0; top: 0;
+            width: 100%;
+            pointer-events: none;
+          }
+          .sleep-path-label {
+            position: absolute;
+            width: 120px;
+            text-align: center;
+            color: #222;
+            font-size: 1.08em;
+            font-weight: 600;
+            opacity: 0.7;
+            pointer-events: auto;
+            transition: color 0.2s, opacity 0.2s, font-size 0.2s;
+            padding: 0 2px;
+          }
+          .sleep-path-label.selected {
+            color: #111;
+            opacity: 1;
+            font-size: 1.18em;
+            font-weight: 700;
+          }
+          .sleep-path-label-main {
+            font-weight: 700;
+            margin-bottom: 2px;
+          }
+          .sleep-path-label-hours {
+            font-size: 0.97em;
+            opacity: 0.7;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: center;
+          }
+          .sleep-path-label-clock {
+            font-size: 1.1em;
+            margin-right: 2px;
+          }
+          @media (max-width: 500px) {
+            .sleep-path-svg { max-width: 98vw; }
+            .sleep-path-labels { font-size: 0.97em; }
+            .sleep-path-label { width: 80px; }
+          }
+        `;
+        document.head.appendChild(style);
+        // Path logic
+        const stops = container.querySelectorAll('.sleep-path-stop, .sleep-path-label');
+        stops.forEach(stop => {
+          stop.addEventListener('click', function() {
+            const idx = parseInt(this.getAttribute('data-idx'));
+            answers.sleep = opts[idx].label;
+            renderStep();
+          });
+        });
+      } else if (steps[currentStep].type === 'mood') {
+        const moods = steps[currentStep].moods;
+        const selectedMood = answers.mood !== undefined ? answers.mood : 0;
+        container.innerHTML = `
+          <h2 class="assessment-question">${steps[currentStep].question}</h2>
+          <div class="mood-wave">
+            <div class="wave-background"></div>
+            <div class="mood-wave-container">
+              ${moods.map((mood, i) => `
+                <div class="mood-wave-item${selectedMood === i ? ' active' : ''}" data-mood="${i}">
+                  <div class="wave-emoji" style="background:${mood.color}">${mood.emoji}</div>
+                  <div class="wave-label">${mood.label}</div>
+                  <div class="wave-ripple"></div>
+          </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="mood-selected-display">
+            <div class="mood-selected-emoji" style="background:${moods[selectedMood].color}">${moods[selectedMood].emoji}</div>
+            <div class="mood-selected-text">I Feel ${moods[selectedMood].label}</div>
+          </div>
+        `;
+        // Add styles for the new mood interface
+        const style = document.createElement('style');
+        style.textContent = `
+          .mood-wave {
+            position: relative;
+            margin: 32px 0;
+            padding: 24px;
+            background: #f0f2f5;
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+            overflow: hidden;
+          }
+          .wave-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%);
+            background-size: 20px 20px;
+            animation: waveMove 20s linear infinite;
+          }
+          @keyframes waveMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+          }
+          .mood-wave-container {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+            z-index: 1;
+          }
+          .mood-wave-item {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+            transform: translateY(0);
+          }
+          .mood-wave-item:hover {
+            opacity: 0.8;
+            transform: translateY(-8px);
+          }
+          .mood-wave-item.active {
+            opacity: 1;
+            animation: waveFloat 2s ease-in-out infinite;
+          }
+          @keyframes waveFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+          }
+          .wave-emoji {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2em;
+            margin: 0 auto 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+          }
+          .wave-ripple {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            transform: translate(-50%, -50%) scale(0);
+            transition: all 0.3s ease;
+          }
+          .mood-wave-item.active .wave-ripple {
+            animation: ripple 1.5s ease-out infinite;
+          }
+          @keyframes ripple {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+          }
+          .wave-label {
+            text-align: center;
+            font-size: 0.9em;
+            color: #666;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+          }
+          .mood-wave-item.active .wave-label {
+            color: #222;
+            transform: translateY(4px);
+          }
+          .mood-selected-display {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 24px 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.5s forwards;
+            position: relative;
+            overflow: hidden;
+          }
+          .mood-selected-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, ${moods[selectedMood].color}, transparent);
+            animation: gradientMove 2s linear infinite;
+          }
+          @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+          }
+          .mood-selected-emoji {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2em;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            animation: pulse 2s ease-in-out infinite;
+          }
+          @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+          }
+          .mood-selected-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #222;
+          }
+          @media (max-width: 500px) {
+            .mood-wave-container {
+              gap: 16px;
+            }
+            .wave-emoji {
+              width: 56px;
+              height: 56px;
+              font-size: 2em;
+            }
+            .wave-label {
+              font-size: 0.8em;
+            }
+            .mood-selected-display {
+              padding: 16px;
+              gap: 16px;
+            }
+            .mood-selected-emoji {
+              width: 56px;
+              height: 56px;
+              font-size: 2em;
+            }
+            .mood-selected-text {
+              font-size: 1.1em;
+            }
+          }
+        `;
+        document.head.appendChild(style);
+        // Mood selection logic
+        const waveItems = container.querySelectorAll('.mood-wave-item');
+        waveItems.forEach(item => {
+          item.addEventListener('click', function() {
+            const moodIdx = parseInt(this.getAttribute('data-mood'));
+            answers.mood = moodIdx;
+            // Update selected state
+            waveItems.forEach(w => w.classList.remove('active'));
+            this.classList.add('active');
+            // Update selected mood display
+            const selected = container.querySelector('.mood-selected-display');
+            selected.querySelector('.mood-selected-emoji').textContent = moods[moodIdx].emoji;
+            selected.querySelector('.mood-selected-emoji').style.background = moods[moodIdx].color;
+            selected.querySelector('.mood-selected-text').textContent = `I Feel ${moods[moodIdx].label}`;
+            // Update gradient color
+            selected.style.setProperty('--gradient-color', moods[moodIdx].color);
+          });
+        });
+      } else if (steps[currentStep].type === 'medication') {
+        container.innerHTML = `
+          <h2 class="assessment-question">${steps[currentStep].question}</h2>
+          <form class="medication-options" id="medicationForm">
+            ${steps[currentStep].options.map((opt, i) => `
+              <label class="medication-option${answers.medication === i ? ' selected' : ''}">
+                <span class="medication-icon">${opt.icon}</span>
+                <span class="medication-label">${opt.label}</span>
+                <input type="radio" name="medication" value="${i}"${answers.medication === i ? ' checked' : ''}>
+              </label>
+            `).join('')}
+          </form>
+        `;
+        // Medication selection logic
+        const medForm = container.querySelector('#medicationForm');
+        if (medForm) {
+          medForm.addEventListener('click', function(e) {
+            let label = e.target.closest('.medication-option');
+            if (!label) return;
+            medForm.querySelectorAll('.medication-option').forEach(opt => opt.classList.remove('selected'));
+            label.classList.add('selected');
+            const radio = label.querySelector('input[type=radio]');
+            radio.checked = true;
+            answers.medication = parseInt(radio.value);
+          });
+        }
+      } else if (steps[currentStep].type === 'stress') {
+        const levels = steps[currentStep].levels;
+        const selected = answers.stress !== undefined ? answers.stress : 4; // default to 5
+        container.innerHTML = `
+          <h2 class="assessment-question">${steps[currentStep].question}</h2>
+          <div class="stress-big-num">${levels[selected].value}</div>
+          <div class="stress-levels">
+            ${levels.map((level, i) => `
+              <span class="stress-level${selected === i ? ' selected' : ''}" data-idx="${i}">${level.value}</span>
+            `).join('')}
+          </div>
+          <div class="stress-label">${levels[selected].label}</div>
+        `;
+        // Selection logic
+        container.querySelectorAll('.stress-level').forEach(level => {
+          level.addEventListener('click', function() {
+            answers.stress = parseInt(this.getAttribute('data-idx'));
+            renderStep();
+          });
+        });
+      } else if (steps[currentStep].type === 'emotion') {
+        container.innerHTML = `
+          <h2 class="assessment-question emotion-title">${steps[currentStep].question}</h2>
+          <div class="emotion-desc">${steps[currentStep].description}</div>
+          <div class="emotion-img-wrap">
+            <img src="${steps[currentStep].image}" alt="Emotion Analysis" class="emotion-img"/>
+          </div>
+          <ul class="emotion-checklist">
+            ${steps[currentStep].checklist.map(item => `
+              <li><span class="emotion-check">&#10003;</span> ${item}</li>
+            `).join('')}
+          </ul>
+        `;
+        // Always show the continue button
+        const continueBtn = document.getElementById('continueBtn');
+        if (continueBtn) continueBtn.style.display = '';
+      }
+      // Back button
+      document.getElementById('backBtn').onclick = () => {
+        if (currentStep > 0) {
+          currentStep--;
+          renderStep();
+        } else {
+          window.history.back();
+        }
+      };
+      // Show or hide the Continue button depending on the step
+      const continueBtn = document.getElementById('continueBtn');
+      if (steps[currentStep].type === 'goal') {
+        continueBtn.style.display = 'none';
+      } else {
+        continueBtn.style.display = '';
+      }
+    }
+
+    document.getElementById('continueBtn').onclick = function() {
+      this.classList.add('clicked');
+      setTimeout(() => this.classList.remove('clicked'), 300);
+      // Validation
+      if (steps[currentStep].type === 'goal' && !answers.goal) {
+        alert('Please select a goal.');
+        return;
+      }
+      if (steps[currentStep].type === 'age' && !answers.age) {
+        alert('Please select your age.');
+        return;
+      }
+      if (steps[currentStep].type === 'sleep' && !answers.sleep) {
+        alert('Please select your sleep quality.');
+        return;
+      }
+      if (steps[currentStep].type === 'mood' && answers.mood === undefined) {
+        alert('Please select your mood.');
+        return;
+      }
+      if (steps[currentStep].type === 'medication' && answers.medication === undefined) {
+        alert('Please select an option.');
+        return;
+      }
+      if (steps[currentStep].type === 'stress' && answers.stress === undefined) {
+        alert('Please select your stress level.');
+        return;
+      }
+      // Show photo modal after emotion step
+      if (steps[currentStep].type === 'emotion') {
+        document.getElementById('photoModal').style.display = 'flex';
+        return;
+      }
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderStep();
+      } else {
+        alert('Assessment complete!');
+      }
+    };
+
+    // Photo modal logic
+    document.getElementById('cameraBtn').onclick = function() {
+      document.getElementById('photoModal').style.display = 'none';
+      // Try to use getUserMedia for a custom camera experience
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const video = document.getElementById('cameraVideo');
+        document.getElementById('customCameraModal').style.display = 'flex';
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+          .then(function(stream) {
+            video.srcObject = stream;
+            video._stream = stream;
+          })
+          .catch(function(err) {
+            alert('Camera access denied or not available.');
+            document.getElementById('customCameraModal').style.display = 'none';
+            document.getElementById('cameraInput').click(); // fallback
+          });
+      } else {
+        document.getElementById('cameraInput').click(); // fallback
+      }
+    };
+    document.getElementById('galleryBtn').onclick = function() {
+      document.getElementById('photoModal').style.display = 'none';
+      document.getElementById('galleryInput').click();
+    };
+    document.getElementById('photoModalCancel').onclick = function() {
+      document.getElementById('photoModal').style.display = 'none';
+    };
+
+    // Custom camera modal logic
+    document.getElementById('cameraCloseBtn').onclick = function() {
+      const video = document.getElementById('cameraVideo');
+      if (video._stream) {
+        video._stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        video._stream = null;
+      }
+      document.getElementById('customCameraModal').style.display = 'none';
+    };
+    document.getElementById('cameraCaptureBtn').onclick = function() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('photoPreviewImg').src = dataUrl;
+      document.getElementById('photoPreviewModal').style.display = 'flex';
+      // Stop camera
+      if (video._stream) {
+        video._stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        video._stream = null;
+      }
+      document.getElementById('customCameraModal').style.display = 'none';
+      // Analyze the captured image
+      const img = document.getElementById('photoPreviewImg');
+      img.onload = function() {
+        analyzePhoto(img);
+      };
+    };
+
+    // Load face-api.js models on page load
+    Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri('https://justadudewhohacks.github.io/face-api.js/models'),
+      faceapi.nets.faceExpressionNet.loadFromUri('https://justadudewhohacks.github.io/face-api.js/models')
+    ]).then(() => {
+      console.log('face-api.js models loaded');
+    });
+
+    // Helper: get emoji for expression
+    function getExpressionEmoji(expression) {
+      switch(expression) {
+        case 'happy': return '😄';
+        case 'sad': return '😢';
+        case 'angry': return '😠';
+        case 'surprised': return '😲';
+        case 'fearful': return '😨';
+        case 'disgusted': return '🤢';
+        case 'neutral': return '😐';
+        default: return '🙂';
+      }
+    }
+
+    // Analyze photo with face-api.js
+    async function analyzePhoto(imgEl) {
+      // Remove previous canvas if any
+      const prevCanvas = document.getElementById('faceapi-canvas');
+      if (prevCanvas) prevCanvas.remove();
+      // Detect face and expressions
+      const detections = await faceapi.detectSingleFace(imgEl, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
+      if (!detections) return;
+      // Draw box and label
+      const canvas = faceapi.createCanvasFromMedia(imgEl);
+      canvas.id = 'faceapi-canvas';
+      canvas.style.position = 'absolute';
+      canvas.style.left = imgEl.offsetLeft + 'px';
+      canvas.style.top = imgEl.offsetTop + 'px';
+      canvas.style.maxWidth = imgEl.style.maxWidth;
+      canvas.style.maxHeight = imgEl.style.maxHeight;
+      imgEl.parentNode.appendChild(canvas);
+      faceapi.matchDimensions(canvas, { width: imgEl.width, height: imgEl.height });
+      const dims = { width: imgEl.width, height: imgEl.height };
+      const resized = faceapi.resizeResults(detections, dims);
+      // Draw box
+      faceapi.draw.drawDetections(canvas, resized);
+      // Draw label
+      const ctx = canvas.getContext('2d');
+      const box = resized.detection.box;
+      // Find top expression
+      const expressions = detections.expressions;
+      let maxExp = 'neutral', maxVal = 0;
+      for (const [exp, val] of Object.entries(expressions)) {
+        if (val > maxVal) { maxExp = exp; maxVal = val; }
+      }
+      // Draw label background and text, always inside canvas
+      const labelHeight = 36;
+      let labelY = box.y - labelHeight;
+      if (labelY < 0) labelY = box.y; // If too high, draw inside box
+      ctx.font = 'bold 22px Arial';
+      ctx.fillStyle = 'limegreen';
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(box.x, labelY, box.width, labelHeight);
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = 'black';
+      ctx.fillText(maxExp, box.x + 8, labelY + 24);
+      ctx.font = '28px Arial';
+      ctx.fillText(getExpressionEmoji(maxExp), box.x + box.width - 36, labelY + 28);
+      let moodText = `Detected mood: <b>${maxExp}</b> ${getExpressionEmoji(maxExp)}`;
+      lastDetectedMood = maxExp;
+      document.getElementById('resultMoodText').innerHTML = moodText;
+      attachContinueListeners();
+      showResultChat();
+    }
+
+    // Handle file selection for camera and gallery
+    function handlePhotoInput(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.getElementById('photoPreviewImg');
+          img.src = e.target.result;
+          document.getElementById('photoPreviewModal').style.display = 'flex';
+          img.onload = function() {
+            analyzePhoto(img);
+          };
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+    document.getElementById('cameraInput').addEventListener('change', function() {
+      handlePhotoInput(this);
+    });
+    document.getElementById('galleryInput').addEventListener('change', function() {
+      handlePhotoInput(this);
+    });
+    // Cancel button: revert to Emotion Analysis step
+    document.getElementById('photoPreviewCancel').onclick = function() {
+      document.getElementById('photoPreviewModal').style.display = 'none';
+      // Remove faceapi canvas if present
+      const prevCanvas = document.getElementById('faceapi-canvas');
+      if (prevCanvas) prevCanvas.remove();
+      // Return to Emotion Analysis step
+      currentStep = steps.findIndex(s => s.type === 'emotion');
+      renderStep();
+    };
+    // Process button: analyze and show result
+    document.getElementById('photoPreviewProcess').onclick = async function() {
+      const img = document.getElementById('photoPreviewImg');
+      // Remove previous result
+      const wrap = document.getElementById('resultImgWrap');
+      wrap.innerHTML = '';
+      // Clone image for result
+      const resultImg = img.cloneNode();
+      resultImg.id = 'photoResultImg';
+      resultImg.style.maxWidth = '90vw';
+      resultImg.style.maxHeight = '340px';
+      resultImg.style.borderRadius = '16px';
+      resultImg.onload = async function() {
+        // Remove previous canvas if any
+        const prevCanvas = document.getElementById('faceapi-result-canvas');
+        if (prevCanvas) prevCanvas.remove();
+        const detections = await faceapi.detectSingleFace(resultImg, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
+        let moodText = '<span style="color:#f44">No face detected</span>';
+        if (detections) {
+          const canvas = faceapi.createCanvasFromMedia(resultImg);
+          canvas.id = 'faceapi-result-canvas';
+          canvas.style.position = 'absolute';
+          canvas.style.left = resultImg.offsetLeft + 'px';
+          canvas.style.top = resultImg.offsetTop + 'px';
+          canvas.style.maxWidth = resultImg.style.maxWidth;
+          canvas.style.maxHeight = resultImg.style.maxHeight;
+          canvas.style.zIndex = 2;
+          resultImg.style.zIndex = 1;
+          wrap.appendChild(canvas);
+          faceapi.matchDimensions(canvas, { width: resultImg.width, height: resultImg.height });
+          const dims = { width: resultImg.width, height: resultImg.height };
+          const resized = faceapi.resizeResults(detections, dims);
+          faceapi.draw.drawDetections(canvas, resized);
+          // Draw label
+          const ctx = canvas.getContext('2d');
+          const box = resized.detection.box;
+          const expressions = detections.expressions;
+          let maxExp = 'neutral', maxVal = 0;
+          for (const [exp, val] of Object.entries(expressions)) {
+            if (val > maxVal) { maxExp = exp; maxVal = val; }
+          }
+          // Draw label background and text, always inside canvas
+          const labelHeight = 36;
+          let labelY = box.y - labelHeight;
+          if (labelY < 0) labelY = box.y; // If too high, draw inside box
+          ctx.font = 'bold 22px Arial';
+          ctx.fillStyle = 'limegreen';
+          ctx.globalAlpha = 0.85;
+          ctx.fillRect(box.x, labelY, box.width, labelHeight);
+          ctx.globalAlpha = 1.0;
+          ctx.fillStyle = 'black';
+          ctx.fillText(maxExp, box.x + 8, labelY + 24);
+          ctx.font = '28px Arial';
+          ctx.fillText(getExpressionEmoji(maxExp), box.x + box.width - 36, labelY + 28);
+          moodText = `Detected mood: <b>${maxExp}</b> ${getExpressionEmoji(maxExp)}`;
+          lastDetectedMood = maxExp;
+        }
+        document.getElementById('resultMoodText').innerHTML = moodText;
+        attachContinueListeners();
+        showResultChat();
+      };
+      wrap.appendChild(resultImg);
+      // Hide assessment UI, show result page
+      document.querySelector('.assessment-container').style.display = 'none';
+      document.getElementById('photoPreviewModal').style.display = 'none';
+      document.getElementById('resultPage').style.display = 'flex';
+      attachContinueListeners();
+    };
+    // Back button on result page
+    document.getElementById('resultBackBtn').onclick = function() {
+      document.getElementById('resultPage').style.display = 'none';
+      document.querySelector('.assessment-container').style.display = '';
+      // Remove result canvas if present
+      const prevCanvas = document.getElementById('faceapi-result-canvas');
+      if (prevCanvas) prevCanvas.remove();
+      // Return to Emotion Analysis step
+      currentStep = steps.findIndex(s => s.type === 'emotion');
+      renderStep();
+    };
+
+    // Live Interaction logic
+    document.getElementById('liveBtn').onclick = async function() {
+      document.getElementById('photoModal').style.display = 'none';
+      document.querySelector('.assessment-container').style.display = 'none';
+      document.getElementById('resultPage').style.display = 'none';
+      document.getElementById('livePage').style.display = 'flex';
+
+      const video = document.getElementById('liveVideo');
+      const canvas = document.getElementById('liveCanvas');
+      const moodText = document.getElementById('liveMoodText');
+      
+      // Stop any existing stream
+      if (video._stream) {
+        video._stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        video._stream = null;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            facingMode: 'user',
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          } 
+        });
+        video.srcObject = stream;
+        video._stream = stream;
+
+        // Wait for video to be ready
+        await new Promise(resolve => video.addEventListener('loadeddata', resolve));
+
+        // Setup canvas
+          const displayWidth = video.clientWidth;
+          const displayHeight = video.clientHeight;
+          canvas.width = displayWidth;
+          canvas.height = displayHeight;
+
+        // Real-time analysis loop
+        let isAnalyzing = true;
+        let lastMoodUpdate = 0;
+        const MOOD_UPDATE_INTERVAL = 1000; // Update mood every second
+
+        async function analyzeFrame() {
+          if (!isAnalyzing) return;
+
+          const now = Date.now();
+          if (now - lastMoodUpdate >= MOOD_UPDATE_INTERVAL) {
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            try {
+              const detections = await faceapi.detectSingleFace(
+                video, 
+                new faceapi.TinyFaceDetectorOptions()
+              ).withFaceExpressions();
+
+          if (detections) {
+                // Resize detection to match display size
+            const dims = { width: displayWidth, height: displayHeight };
+            const resized = faceapi.resizeResults(detections, dims);
+
+                // Draw face box
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(
+                  resized.detection.box.x,
+                  resized.detection.box.y,
+                  resized.detection.box.width,
+                  resized.detection.box.height
+                );
+
+                // Find dominant expression
+            let maxExp = 'neutral', maxVal = 0;
+                Object.entries(detections.expressions).forEach(([exp, val]) => {
+                  if (val > maxVal) {
+                    maxExp = exp;
+                    maxVal = val;
+                  }
+                });
+
+                // Update mood text with emoji
+                moodText.innerHTML = `Current Mood: ${maxExp} ${getExpressionEmoji(maxExp)}`;
+                
+                // If mood changed significantly, trigger chat response
+                if (maxVal > 0.7 && maxExp !== lastDetectedMood) {
+                  lastDetectedMood = maxExp;
+                  const response = await getAddyResponse(maxExp);
+                  addChatMessage('bot', response);
+          }
+              } else {
+                moodText.innerHTML = 'No face detected';
+      }
+
+              lastMoodUpdate = now;
+            } catch (error) {
+              console.error('Analysis error:', error);
+            }
+          }
+
+          requestAnimationFrame(analyzeFrame);
+        }
+
+        analyzeFrame();
+
+        // Cleanup function
+        video._cleanup = () => {
+          isAnalyzing = false;
+      if (video._stream) {
+        video._stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        video._stream = null;
+      }
+        };
+
+      } catch (err) {
+        console.error('Camera error:', err);
+        alert('Unable to access camera. Please check permissions.');
+        document.getElementById('livePage').style.display = 'none';
+        document.querySelector('.assessment-container').style.display = '';
+        return;
+      }
+
+      // Setup chat
+      setupLiveChat();
+    };
+
+    // --- Enhanced Chat Saving: Save by Day ---
+    function saveChatMessage(message, role) {
+      const today = new Date().toISOString().slice(0,10); // e.g., '2024-06-08'
+      const key = 'chats_' + today;
+      let chats = JSON.parse(localStorage.getItem(key) || '[]');
+      chats.push({ text: message, role, date: new Date().toISOString() });
+      localStorage.setItem(key, JSON.stringify(chats));
+    }
+
+    // Update live chat form to use saveChatMessage
+    function setupLiveChat() {
+      const chat = document.getElementById('liveChat');
+      const form = document.getElementById('liveChatForm');
+      const input = document.getElementById('liveChatInput');
+
+      // Add initial message
+      addChatMessage('bot', "Hi! I'll be analyzing your expressions in real-time. How are you feeling today?");
+
+      form.onsubmit = async function(e) {
+        e.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+        addChatMessage('user', message);
+        input.value = '';
+        saveChatMessage(message, 'user');
+        const response = await getAddyResponse(lastDetectedMood, message);
+        addChatMessage('bot', response);
+        saveChatMessage(response, 'bot');
+      };
+    }
+
+    // Helper: Get today's chat for report
+    function getTodaysChat() {
+      const today = new Date().toISOString().slice(0,10);
+      const key = 'chats_' + today;
+      return JSON.parse(localStorage.getItem(key) || '[]');
+    }
+
+    // Update fillReportPage to use only today's chat
+    function fillReportPage() {
+      let userGoal = getUserGoal() || (answers.goal ? answers.goal : '[User\'s Goal]');
+      let userMood = lastDetectedMood || (answers.mood !== undefined ? (steps.find(s=>s.type==='mood').moods[answers.mood]?.label || '[Detected Emotion]') : '[Detected Emotion]');
+      let userMedication = getUserMedication() || (answers.medication !== undefined ? steps.find(s=>s.type==='medication').options[answers.medication]?.label : '[Yes/No]');
+
+      // Use only today's chat
+      const chats = getTodaysChat();
+      if (chats.length > 0) {
+        const chatText = chats.map(c => `${c.role === 'user' ? 'You' : 'Addy'}: ${c.text}`).join('\n');
+        geminiChat([{
+          role: 'user',
+          text: `Please summarize this conversation in 1-2 sentences, focusing on the emotional journey and key insights. Be supportive and encouraging:\n${chatText}`
+        }]).then(summary => {
+          if (summary) {
+            document.getElementById('reportChatbot').textContent = summary;
+          } else {
+            document.getElementById('reportChatbot').textContent = '[Unable to generate summary]';
+          }
+        }).catch(error => {
+          console.error('Error generating chat summary:', error);
+          document.getElementById('reportChatbot').textContent = '[Error generating summary]';
+        });
+      } else {
+        document.getElementById('reportChatbot').textContent = '[No chat history available]';
+      }
+      document.getElementById('reportGoal').textContent = userGoal;
+      document.getElementById('reportMood').textContent = userMood;
+      document.getElementById('reportMedication').textContent = userMedication;
+    }
+
+    function addChatMessage(role, text) {
+      const chat = document.getElementById('liveChat');
+      const message = document.createElement('div');
+      message.className = `message ${role}`;
+      message.textContent = text;
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function getAddyResponse(mood, userMessage = '') {
+      // Prepare context for more natural responses
+      const context = `Current mood: ${mood || 'unknown'}. User message: ${userMessage}`;
+      const response = await geminiChat([{
+        role: 'user',
+        text: `You are Addy, an empathetic AI assistant. Respond naturally and supportively to this context: ${context}`
+      }]);
+      return response;
+    }
+
+    // Continue button on live page
+    document.getElementById('liveContinueBtn').onclick = function() {
+      // Save the last detected mood from live
+      lastDetectedMood = liveLastMood;
+      document.getElementById('livePage').style.display = 'none';
+      document.getElementById('congratsPage').style.display = 'flex';
+      // lastDetectedMood is available for use here
+    };
+
+    // Attach continue button listeners after DOM is loaded
+    function attachContinueListeners() {
+      const resultBtn = document.getElementById('resultContinueBtn');
+      if (resultBtn) {
+        resultBtn.onclick = function() {
+          document.getElementById('resultPage').style.display = 'none';
+          document.getElementById('congratsPage').style.display = 'flex';
+          // Auto-advance to report after 5 seconds
+          setTimeout(showReportPage, 5000);
+        };
+      }
+      const liveBtn = document.getElementById('liveContinueBtn');
+      if (liveBtn) {
+        liveBtn.onclick = function() {
+          document.getElementById('livePage').style.display = 'none';
+          document.getElementById('congratsPage').style.display = 'flex';
+          // Auto-advance to report after 5 seconds
+          setTimeout(showReportPage, 5000);
+        };
+      }
+    }
+    // Attach listeners on DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', attachContinueListeners);
+
+    // Initial render
+    renderStep();
+
+    // Gemini API integration
+    const GEMINI_API_KEY = "AIzaSyA5pukZ13X_DqO3AUbrVVJq8DF8l6I2h1E";
+    const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+
+    async function geminiChat(messages) {
+      const res = await fetch(GEMINI_API_URL + `?key=${GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: messages.map(m => ({ role: m.role, parts: [{ text: m.text }] }))
+        })
+      });
+      const data = await res.json();
+      if (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
+        return data.candidates[0].content.parts.map(p => p.text).join(' ');
+      }
+      return "Sorry, I couldn't process that.";
+    }
+
+    // Helper: get personalized Addy message for mood
+    function getAddyMoodMessage(mood) {
+      switch ((mood||'').toLowerCase()) {
+        case 'happy': return "You look happy! Want to share what's making your day great?";
+        case 'sad': return "I noticed you seem sad. I'm here to listen if you want to talk.";
+        case 'angry': return "It looks like you're feeling angry. Would you like to talk about it?";
+        case 'surprised': return "You seem surprised! Want to tell me what happened?";
+        case 'fearful': return "You look a bit worried. I'm here for you if you want to share.";
+        case 'disgusted': return "I noticed some discomfort. Want to talk about it?";
+        case 'neutral': return "I see you're feeling neutral. Want to talk about what's on your mind?";
+        case 'stressed': return "You seem stressed. Let's talk and see if I can help.";
+        case 'excited': return "You look excited! What's going on?";
+        default: return "Hi! I'm Addy. How are you feeling right now?";
+      }
+    }
+
+    // Chat UI logic (shared for both result and live)
+    async function setupChat(chatId, formId, inputId, initialMsg) {
+      // Add mood to user history
+      if (lastDetectedMood) saveUserMood(lastDetectedMood);
+      const chat = document.getElementById(chatId);
+      const form = document.getElementById(formId);
+      const input = document.getElementById(inputId);
+      let messages = [
+        { role: 'model', text: initialMsg }
+      ];
+      function renderChat() {
+        chat.innerHTML = '';
+        messages.forEach(m => {
+          const div = document.createElement('div');
+          div.style.margin = '8px 0';
+          div.style.textAlign = m.role === 'user' ? 'right' : 'left';
+          div.innerHTML = `<span style="display:inline-block;padding:8px 14px;border-radius:16px;max-width:80%;background:${m.role==='user'?'#000000':'#eaf4ff'};color:${m.role==='user'?'#fff':'#222'};">${m.text}</span>`;
+          chat.appendChild(div);
+        });
+        chat.scrollTop = chat.scrollHeight;
+      }
+      renderChat();
+      // Immediately get Gemini's supportive response
+      messages.push({ role: 'model', text: '...' });
+      renderChat();
+      // Add mood summary to prompt for Gemini
+      const moodSummary = getMoodSummaryPrompt();
+      let geminiPrompt = initialMsg;
+      if (moodSummary) geminiPrompt = moodSummary + '\n' + initialMsg;
+      const geminiResp = await geminiChat([{ role: 'user', text: geminiPrompt }]);
+      messages.pop();
+      messages.push({ role: 'model', text: geminiResp });
+      renderChat();
+      form.onsubmit = async function(e) {
+        e.preventDefault();
+        const userMsg = input.value.trim();
+        if (!userMsg) return;
+        // Save chat to user history
+        const userId = localStorage.getItem('userId');
+        if (userId) {
+          let userData = JSON.parse(localStorage.getItem('userData_' + userId) || '{}');
+          userData.chats = userData.chats || [];
+          userData.chats.push({ text: userMsg, date: new Date().toISOString() });
+          localStorage.setItem('userData_' + userId, JSON.stringify(userData));
+        }
+        messages.push({ role: 'user', text: userMsg });
+        renderChat();
+        input.value = '';
+        // Show loading
+        messages.push({ role: 'model', text: '...' });
+        renderChat();
+        // Call Gemini
+        const resp = await geminiChat(messages.filter(m => m.text !== '...'));
+        messages.pop(); // remove loading
+        messages.push({ role: 'model', text: resp });
+        renderChat();
+      };
+    }
+
+    // Setup chat after showing result or live page
+    function showResultChat() {
+      setupChat('resultChat', 'resultChatForm', 'resultChatInput',
+        getAddyMoodMessage(lastDetectedMood)).then(attachContinueListeners);
+    }
+    function showLiveChat() {
+      setupChat('liveChat', 'liveChatForm', 'liveChatInput',
+        getAddyMoodMessage(lastDetectedMood)).then(attachContinueListeners);
+    }
+
+    // --- User Data Tracking (LocalStorage) ---
+    function loginUser(userId) {
+      localStorage.setItem('userId', userId);
+    }
+    function saveUserMood(mood) {
+      const userId = localStorage.getItem('userId');
+      if (!userId) return;
+      let userData = JSON.parse(localStorage.getItem('userData_' + userId) || '{}');
+      userData.moods = userData.moods || [];
+      userData.moods.push({ mood, date: new Date().toISOString() });
+      localStorage.setItem('userData_' + userId, JSON.stringify(userData));
+    }
+    function getUserMoodHistory() {
+      const userId = localStorage.getItem('userId');
+      if (!userId) return [];
+      let userData = JSON.parse(localStorage.getItem('userData_' + userId) || '{}');
+      return userData.moods || [];
+    }
+    function getMoodSummaryPrompt() {
+      const moods = getUserMoodHistory();
+      if (!moods.length) return '';
+      const last3 = moods.slice(-3).map(m => m.mood).join(', ');
+      return `The user has recently felt: ${last3}. Please be extra supportive and encouraging.`;
+    }
+
+    // Helper: get user's goal and medication from localStorage
+    function getUserGoal() {
+      const userId = localStorage.getItem('userId');
+      if (!userId) return '';
+      let userData = JSON.parse(localStorage.getItem('userData_' + userId) || '{}');
+      return userData.goal || '';
+    }
+    function getUserMedication() {
+      const userId = localStorage.getItem('userId');
+      if (!userId) return '';
+      let userData = JSON.parse(localStorage.getItem('userData_' + userId) || '{}');
+      return userData.medication || '';
+    }
+    // Helper: get chat summary using Gemini
+    async function getChatSummary() {
+      const userId = localStorage.getItem('userId');
+      if (!userId) return '';
+      let userData = JSON.parse(localStorage.getItem('userData_' + userId) || '{}');
+      const chats = (userData.chats || []).map(c => c.text).join('\n');
+      if (!chats) return '';
+      const prompt = `Summarize this conversation in 1-2 sentences to encourage the user and help them feel better.\n${chats}`;
+      const resp = await geminiChat([{ role: 'user', text: prompt }]);
+      return resp;
+    }
+    // Show report page with filled data
+    async function showReportPage() {
+      // Gather data
+      const mood = lastDetectedMood || '[Detected Emotion]';
+      const goal = getUserGoal() || '[User\'s Goal]';
+      const medication = getUserMedication() || '[Yes/No]';
+      const chatSummary = await getChatSummary();
+      // Fill report
+      document.querySelector('.assessment-container').style.display = 'none';
+      document.getElementById('resultPage').style.display = 'none';
+      document.getElementById('livePage').style.display = 'none';
+      document.getElementById('congratsPage').style.display = 'none';
+      document.getElementById('reportPage').style.display = 'flex';
+      document.getElementById('reportContent').innerHTML = `
+        <div style='margin-bottom:32px;'><b>Mood Detection:</b><br>
+        You are currently feeling <b>${mood}</b>.<br>
+        &rarr; We have tailored today's activities to match your emotional needs.</div>
+        <div style='margin-bottom:32px;'><b>🎯 Today's Goal:</b><br>
+        Your goal today is: <b>"${goal}"</b><br>
+        &rarr; Stay focused! Addy will help you break it into small steps.</div>
+        <div style='margin-bottom:32px;'><b>💊 Medication Status:</b><br>
+        <b>${medication}</b> – Medication reported.<br>
+        &rarr; Remember: consistency in health routines matters!</div>
+        <div style='margin-bottom:32px;'><b>Chat Summary:</b><br>
+        ${chatSummary ? chatSummary : 'No chat summary available.'}</div>
+        <div style='margin-bottom:0;'><b>🧘‍♂️ Remember:</b><br>
+        Addy is here to support you —<br>one step at a time!<br>You're doing amazing. ✨</div>
+      `;
+      fillReportPage();
+      setupReportEditButtons();
+    }
+
+    // Continue to dashboard from report (show dashboard section, hide report)
+    function showDashboardPage() {
+      document.getElementById('reportPage').style.display = 'none';
+      const dash = document.getElementById('dashboardPage');
+      dash.style.display = 'flex';
+      // If dashboard is empty, fill it (idempotent)
+      if (!dash.innerHTML.trim()) {
+        dash.innerHTML = `
+          <div style="padding:0 0 0 0;width:100%;text-align:center;">
+            <div style="height:24px;"></div>
+            <h2 style="font-size:1.7em;font-weight:700;margin-bottom:10px;">Welcome to Addy!</h2>
+            <div style="display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;">
+              <button style="background:#111;color:#fff;border:none;border-radius:18px;padding:7px 20px;font-size:1em;font-weight:600;">All</button>
+              <button style="background:#fff;color:#000000;border:1.5px solid #000000;border-radius:18px;padding:7px 20px;font-size:1em;font-weight:600;">Tutor Chat</button>
+              <button style="background:#fff;color:#000000;border:1.5px solid #000000;border-radius:18px;padding:7px 20px;font-size:1em;font-weight:600;">To-do-List</button>
+              <button style="background:#fff;color:#000000;border:1.5px solid #000000;border-radius:18px;padding:7px 20px;font-size:1em;font-weight:600;">Mood</button>
+            </div>
+          </div>
+          <div style="width:100%;max-width:420px;padding:0 18px;">
+            <div style="font-size:1.13em;font-weight:700;margin:18px 0 8px 0;">Tutor Chat</div>
+            <div style="display:flex;gap:14px;overflow-x:auto;margin-bottom:18px;">
+              <a href="write-article.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">📝</div>
+                  <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Write an Article</div>
+                <div style="font-size:0.97em;color:#444;">Generate well-written articles on any topic you want.</div>
+              </div>
+              </a>
+              <a href="summarize.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">📄</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Summarize<br>(TL;DR)</div>
+                <div style="font-size:0.97em;color:#444;">Extract key points from long texts.</div>
+              </div>
+              </a>
+              <a href="pdf-summarizer.html" class="dashboard-card-link" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">📑</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">PDF Summarizer</div>
+                <div style="font-size:0.97em;color:#444;">Summarize the content of PDF files instantly.</div>
+              </div>
+              </a>
+            </div>
+            <div style="font-size:1.13em;font-weight:700;margin:18px 0 8px 0;">To-Do-List & Voice Assistant</div>
+            <div style="display:flex;gap:14px;overflow-x:auto;margin-bottom:18px;">
+              <a href="make-list.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">🗒️</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Make a List</div>
+                  <div style="font-size:0.97em;color:#444;">Organize your tasks and goals.</div>
+              </div>
+              </a>
+              <a href="voice-assistant.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">🎤</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Voice Assistant</div>
+                  <div style="font-size:0.97em;color:#444;">Talk to Addy hands-free.</div>
+              </div>
+              </a>
+            </div>
+            <div style="font-size:1.13em;font-weight:700;margin:18px 0 8px 0;">Mood & Report</div>
+            <div style="display:flex;gap:14px;overflow-x:auto;margin-bottom:18px;">
+              <a href="detect-mood.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">✉️</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Detect Mood</div>
+                  <div style="font-size:0.97em;color:#444;">Track your emotional well-being.</div>
+              </div>
+              </a>
+              <a href="report.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">📰</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Report</div>
+                  <div style="font-size:0.97em;color:#444;">View your daily progress.</div>
+              </div>
+              </a>
+            </div>
+            <div style="font-size:1.13em;font-weight:700;margin:18px 0 8px 0;">Productivity</div>
+            <div style="display:flex;gap:14px;overflow-x:auto;margin-bottom:18px;">
+              <a href="alarm.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">⏰</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Set Alarm</div>
+                  <div style="font-size:0.97em;color:#444;">Set an alarm for your task and get notified!</div>
+              </div>
+              </a>
+            </div>
+            <div style="font-size:1.13em;font-weight:700;margin:18px 0 8px 0;">Others</div>
+            <div style="display:flex;gap:14px;overflow-x:auto;margin-bottom:18px;">
+              <a href="create-conversation.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">💬</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Create Conversation</div>
+                  <div style="font-size:0.97em;color:#444;">Practice social interactions.</div>
+              </div>
+              </a>
+              <a href="tell-a-joke.html" style="text-decoration:none;">
+                <div style="background:#fafbfc;border-radius:18px;padding:16px 16px 12px 16px;min-width:150px;max-width:170px;box-shadow:0 1px 4px #0001;cursor:pointer;">
+                <div style="font-size:1.7em;">😂</div>
+                <div style="font-weight:700;margin:7px 0 2px 0;font-size:1.08em;">Tell a Joke</div>
+                  <div style="font-size:0.97em;color:#444;">Lighten up your day.</div>
+              </div>
+              </a>
+            </div>
+          </div>
+          <button id="dashboardContinueBtn" style="margin:32px 0 24px 0;padding:16px 36px;font-size:1.2em;background:#000;color:#fff;border:none;border-radius:24px;">Continue</button>
+          <div style="height:32px;"></div>
+          <div style="position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 12px #0001;display:flex;justify-content:space-around;align-items:center;height:54px;max-width:430px;margin:0 auto;z-index:10;">
+            <div style="font-size:1.6em;color:#bbb;">💬<br><span style="font-size:0.7em;">Chat</span></div>
+            <div style="font-size:1.6em;color:#000;font-weight:700;">⬛<br><span style="font-size:0.7em;">Dashboard</span></div>
+            <div style="font-size:1.6em;color:#bbb;">📅<br><span style="font-size:0.7em;">Planner</span></div>
+            <div style="font-size:1.6em;color:#bbb;">👤<br><span style="font-size:0.7em;">Account</span></div>
+          </div>
+        `;
+      }
+    }
+
+    // Continue to dashboard from report (show dashboard section, hide report)
+    document.addEventListener('DOMContentLoaded', function() {
+      const btn = document.getElementById('reportContinueBtn');
+      if (btn) {
+        btn.onclick = function() {
+          showDashboardPage();
+        };
+      }
+    });
+
+    // Enhanced back button functionality
+    function handleBackNavigation() {
+        const currentPage = getCurrentPage();
+        
+        switch(currentPage) {
+            case 'assessment':
+                if (currentStep > 0) {
+                    currentStep--;
+                    renderStep();
+                } else {
+                    window.history.back();
+                }
+                break;
+                
+            case 'live':
+                // Stop camera and cleanup
+                const video = document.getElementById('liveVideo');
+                if (video._cleanup) {
+                    video._cleanup();
+                }
+                document.getElementById('livePage').style.display = 'none';
+                document.querySelector('.assessment-container').style.display = '';
+                // Return to emotion analysis step
+                currentStep = steps.findIndex(s => s.type === 'emotion');
+                renderStep();
+                break;
+                
+            case 'result':
+                // Clean up result page and return to previous state
+                document.getElementById('resultPage').style.display = 'none';
+                document.querySelector('.assessment-container').style.display = '';
+                currentStep = steps.findIndex(s => s.type === 'emotion');
+                renderStep();
+                break;
+                
+            case 'report':
+                // Go back to congrats page
+                document.getElementById('reportPage').style.display = 'none';
+                document.getElementById('congratsPage').style.display = 'flex';
+                break;
+                
+            case 'dashboard':
+                // Go back to report page
+                document.getElementById('dashboardPage').style.display = 'none';
+                document.getElementById('reportPage').style.display = 'flex';
+                break;
+                
+            default:
+                window.history.back();
+        }
+    }
+
+    // Helper function to determine current page
+    function getCurrentPage() {
+        if (document.getElementById('livePage').style.display !== 'none') return 'live';
+        if (document.getElementById('resultPage').style.display !== 'none') return 'result';
+        if (document.getElementById('reportPage').style.display !== 'none') return 'report';
+        if (document.getElementById('dashboardPage').style.display !== 'none') return 'dashboard';
+        if (document.querySelector('.assessment-container').style.display !== 'none') return 'assessment';
+        return 'unknown';
+    }
+
+    // Attach back button handlers to all back buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        const backButtons = [
+            'backBtn',
+            'liveBackBtn',
+            'resultBackBtn',
+            'reportBackBtn',
+            'dashboardBackBtn'
+        ];
+        
+        backButtons.forEach(btnId => {
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.onclick = handleBackNavigation;
+            }
+        });
+
+        // Handle hardware back button
+        window.onpopstate = function(event) {
+            handleBackNavigation();
+            // Prevent default back behavior
+            event.preventDefault();
+        };
+    });
+
+    // Update existing page transitions to maintain back button state
+    function showReportPage() {
+        document.querySelector('.assessment-container').style.display = 'none';
+        document.getElementById('resultPage').style.display = 'none';
+        document.getElementById('livePage').style.display = 'none';
+        document.getElementById('congratsPage').style.display = 'none';
+        document.getElementById('reportPage').style.display = 'flex';
+        // Add to browser history
+        window.history.pushState({ page: 'report' }, '', '');
+        fillReportPage();
+        setupReportEditButtons();
+    }
+
+    function showDashboardPage() {
+        document.getElementById('reportPage').style.display = 'none';
+        document.getElementById('dashboardPage').style.display = 'flex';
+        // Add to browser history
+        window.history.pushState({ page: 'dashboard' }, '', '');
+    }
+
+    // Add these new functions
+    function showPage(pageId) {
+        // Hide all pages
+        const pages = [
+            'welcomePage',
+            'loginPage',
+            'signupPage',
+            'assessmentContainer',
+            'livePage',
+            'resultPage',
+            'congratsPage',
+            'reportPage',
+            'dashboardPage'
+        ];
+        
+        pages.forEach(page => {
+            const element = document.getElementById(page) || document.querySelector(`.${page}`);
+            if (element) {
+                element.style.display = 'none';
+            }
+        });
+        
+        // Show requested page
+        const pageToShow = document.getElementById(pageId);
+        if (pageToShow) {
+            pageToShow.style.display = 'flex';
+        }
+    }
+
+    function handleLogin(event) {
+        event.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        
+        // Here you would typically validate and authenticate
+        // For now, we'll just proceed to the assessment
+        localStorage.setItem('userEmail', email);
+        document.querySelector('.assessment-container').style.display = 'flex';
+        showPage('assessmentContainer');
+    }
+
+    function handleSignup(event) {
+        event.preventDefault();
+        const name = document.getElementById('signupName').value;
+        const email = document.getElementById('signupEmail').value;
+        const password = document.getElementById('signupPassword').value;
+        const confirmPassword = document.getElementById('signupConfirmPassword').value;
+        
+        if (password !== confirmPassword) {
+            alert('Passwords do not match!');
+            return;
+        }
+        
+        // Here you would typically create the account
+        // For now, we'll just proceed to the assessment
+        localStorage.setItem('userName', name);
+        localStorage.setItem('userEmail', email);
+        document.querySelector('.assessment-container').style.display = 'flex';
+        showPage('assessmentContainer');
+    }
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', function() {
+        // Start with welcome page
+        showPage('welcomePage');
+    });
+
+    // Edit buttons functionality
+    setTimeout(() => {
+      const editAssessmentBtn = document.getElementById('editAssessmentBtn');
+      if (editAssessmentBtn) {
+        editAssessmentBtn.onclick = function() {
+          // Go back to assessment step (e.g., mood/goal/medication)
+          document.getElementById('reportPage').style.display = 'none';
+          document.querySelector('.assessment-container').style.display = 'flex';
+          currentStep = 0; // or the step you want to edit
+          renderStep();
+        };
+      }
+      const editChatBtn = document.getElementById('editChatBtn');
+      if (editChatBtn) {
+        editChatBtn.onclick = function() {
+          // Go to chat page or open chat modal
+          window.location.href = 'chat.html';
+        };
+      }
+    }, 500);
+
+    // Replace edit button logic in script
+    function setupReportEditButtons() {
+      const editAssessmentBtn = document.getElementById('editAssessmentBtn');
+      if (editAssessmentBtn) {
+        editAssessmentBtn.onclick = function() {
+          // Show modal to edit mood, goal, medication
+          showEditModal('assessment');
+        };
+      }
+      const editChatBtn = document.getElementById('editChatBtn');
+      if (editChatBtn) {
+        editChatBtn.onclick = function() {
+          // Show modal to edit chatbot reflection
+          showEditModal('chatbot');
+        };
+      }
+    }
+    function showEditModal(type) {
+      const modal = document.getElementById('editModal');
+      const title = document.getElementById('editModalTitle');
+      const field = document.getElementById('editModalField');
+      modal.style.display = 'flex';
+      let value = '';
+      if (type === 'assessment') {
+        title.textContent = 'Edit Mood, Goal, or Medication';
+        // Build select for mood, input for goal, select for medication
+        const moods = (steps.find(s=>s.type==='mood')?.moods || []).map(m=>m.label);
+        const meds = (steps.find(s=>s.type==='medication')?.options || []).map(m=>m.label);
+        field.innerHTML = `
+          <label>Mood:<br><select id="editMood">${moods.map(m=>`<option${getCurrentMood()===m?' selected':''}>${m}</option>`)}</select></label><br><br>
+          <label>Goal:<br><input id="editGoal" value="${getCurrentGoal()}"></label><br><br>
+          <label>Medication:<br><select id="editMedication">${meds.map(m=>`<option${getCurrentMedication()===m?' selected':''}>${m}</option>`)}</select></label>
+        `;
+      } else if (type === 'chatbot') {
+        title.textContent = 'Edit Chatbot Reflection';
+        value = document.getElementById('reportChatbot').textContent;
+        field.innerHTML = `<textarea id="editChatbotReflection" style="width:90%;min-height:60px;border-radius:8px;border:1px solid #ccc;font-size:1.1em;">${value}</textarea>`;
+      }
+      document.getElementById('editModalSave').onclick = function() {
+        if (type === 'assessment') {
+          const newMood = document.getElementById('editMood').value;
+          const newGoal = document.getElementById('editGoal').value;
+          const newMed = document.getElementById('editMedication').value;
+          // Save to answers/localStorage
+          answers.mood = moods.indexOf(newMood);
+          answers.goal = newGoal;
+          answers.medication = meds.indexOf(newMed);
+          // Optionally update localStorage as well
+          document.getElementById('reportMood').textContent = newMood;
+          document.getElementById('reportGoal').textContent = newGoal;
+          document.getElementById('reportMedication').textContent = newMed;
+        } else if (type === 'chatbot') {
+          const newReflection = document.getElementById('editChatbotReflection').value;
+          answers.chatbotReflection = newReflection;
+          document.getElementById('reportChatbot').textContent = newReflection;
+        }
+        document.getElementById('editModal').style.display = 'none';
+      };
+      document.getElementById('editModalCancel').onclick = function() {
+        document.getElementById('editModal').style.display = 'none';
+      };
+    }
+    function getCurrentMood() {
+      if (answers.mood !== undefined) {
+        const moods = (steps.find(s=>s.type==='mood')?.moods || []);
+        return moods[answers.mood]?.label || '';
+      }
+      return '';
+    }
+    function getCurrentGoal() {
+      return answers.goal || '';
+    }
+    function getCurrentMedication() {
+      if (answers.medication !== undefined) {
+        const meds = (steps.find(s=>s.type==='medication')?.options || []);
+        return meds[answers.medication]?.label || '';
+      }
+      return '';
+    }
+
+    // Show Dashboard Page if hash is #dashboardPage on load
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.location.hash === '#dashboardPage') {
+        // Hide all main sections
+        const mainSections = [
+          'assessmentStep',
+          'livePage',
+          'resultPage',
+          'congratsPage',
+          'reportPage',
+          'dashboardPage'
+        ];
+        mainSections.forEach(id => {
+          const el = document.getElementById(id) || document.querySelector('.' + id);
+          if (el) el.style.display = 'none';
+        });
+        // Show dashboard page
+        const dash = document.getElementById('dashboardPage');
+        if (dash) dash.style.display = 'flex';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const moodSteps = document.querySelectorAll('.mood-step');
+      const moodZigzag = document.querySelector('.mood-zigzag');
+      
+      // Create zig-zag connectors
+      function createConnectors() {
+        const steps = Array.from(moodSteps);
+        steps.forEach((step, index) => {
+          if (index < steps.length - 1) {
+            const connector = document.createElement('div');
+            connector.className = 'mood-connector';
+            
+            // Calculate connector position and dimensions
+            const currentStep = step.getBoundingClientRect();
+            const nextStep = steps[index + 1].getBoundingClientRect();
+            
+            const top = currentStep.bottom - moodZigzag.getBoundingClientRect().top;
+            const height = nextStep.top - currentStep.bottom;
+            
+            connector.style.top = `${top}px`;
+            connector.style.height = `${height}px`;
+            connector.style.left = `${currentStep.left + currentStep.width/2 - 1.5}px`;
+            
+            moodZigzag.appendChild(connector);
+          }
+        });
+      }
+      
+      // Handle mood selection
+      moodSteps.forEach(step => {
+        step.addEventListener('click', function() {
+          // Remove active class from all steps
+          moodSteps.forEach(s => s.classList.remove('active'));
+          
+          // Add active class to clicked step
+          this.classList.add('active');
+          
+          // Store selected mood
+          const selectedMood = this.dataset.mood;
+          localStorage.setItem('selectedMood', selectedMood);
+          
+          // Add subtle animation
+          this.style.transform = 'scale(1.1)';
+          setTimeout(() => {
+            this.style.transform = 'scale(1)';
+          }, 200);
+        });
+      });
+      
+      // Create connectors after a short delay to ensure proper positioning
+      setTimeout(createConnectors, 100);
+      
+      // Handle window resize
+      let resizeTimeout;
+      window.addEventListener('resize', function() {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(function() {
+          // Remove existing connectors
+          document.querySelectorAll('.mood-connector').forEach(c => c.remove());
+          // Recreate connectors
+          createConnectors();
+        }, 250);
+      });
+    });
+
+    function tryDemo() {
+      showPage('dashboardPage');
+    }
+  </script>
+  <div id="editModal" class="modal-bg" style="display:none;">
+    <div class="modal-content">
+      <div id="editModalTitle" style="font-weight:700;font-size:1.2em;margin-bottom:18px;"></div>
+      <div id="editModalField"></div>
+      <div class="modal-actions">
+        <button class="modal-btn save" id="editModalSave">Save</button>
+        <button class="modal-btn cancel" id="editModalCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html> 
