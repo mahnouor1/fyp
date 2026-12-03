@@ -87,7 +87,7 @@
       if (!entry) return;
       document.getElementById('moodResult').textContent = 'Detecting mood...';
       // Use Addy chatbot (Gemini API)
-      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyA5pukZ13X_DqO3AUbrVVJq8DF8l6I2h1E', {
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=YOUR_GEMINI_API_KEY', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
